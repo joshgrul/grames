@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-export default function Memory({difficulty}:{difficulty:number}) {
+export default function Memory({ difficulty }: { difficulty: number }) {
   // 4x2
   //list of emojis
   //list of what's solved
@@ -9,7 +9,7 @@ export default function Memory({difficulty}:{difficulty:number}) {
   const [pairs, setPairs] = useState(generatePairs(difficulty));
   const [li, setLi] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  const isGameWon = useMemo(()=>pairs.every((pair)=>pair.isFlipped),[pairs])
+  const isGameWon = useMemo(() => pairs.every((pair) => pair.isFlipped), [pairs])
   async function handleFlip(i: number) {
     if (loading) {
       return;
@@ -42,29 +42,32 @@ export default function Memory({difficulty}:{difficulty:number}) {
   }
 
   return (
-    <div className="cards-container">
-        {isGameWon&&(<>    <h1 className="winText">You Won 😐</h1>
-            <img className="winConfetti" src="confetti.gif"></img></>)}
+    <div className="flex flex-col justify-center">
+      <div className="difFooter">Difficulty: {getDifficultyLabel(difficulty)}</div>
+      <div className="cards-container">
+        {isGameWon && (<>    <h1 className="winText">You Won 😐</h1>
+          <img className="winConfetti" src="confetti.gif"></img></>)}
 
 
 
-      {pairs.map((x, i) => (
-        <div className="scene scene--card">
-          <div
-            className={`${x.isFlipped ? "is-flipped" : ""} card`}
-            onClick={() => handleFlip(i)}
-          >
-            <div className="card__face card__face--front">🤔</div>
-            <div className="card__face card__face--back">{x.emoji}</div>
+        {pairs.map((x, i) => (
+          <div className="scene scene--card">
+            <div
+              className={`${x.isFlipped ? "is-flipped" : ""} card`}
+              onClick={() => handleFlip(i)}
+            >
+              <div className="card__face card__face--front">🤔</div>
+              <div className="card__face card__face--back">{x.emoji}</div>
+            </div>
           </div>
-        </div>
-      ))}
-      <div className="difFooter">Difficulty: {getDifficultyLabel(difficulty)}</div></div>
+        ))}
+      </div>
+    </div>
   );
 }
 
 //8
-const emojis = ["🍐", "🍉", "🍏", "🍎", "🍈", "🍍", "🍆", "🍌"];
+const emojis = ["🍐", "🍉", "🍏", "🍎", "🍈", "🍍", "🍆", "🍌", "🥭", "🍋‍🟩", "🍇", "🍅", "🍋", "🥕"];
 
 function generatePairs(numPairs: number) {
   const pairs = [];

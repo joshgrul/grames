@@ -16,11 +16,16 @@ body {
 
 body {
   background-image: url("/background.gif");
-  background-size: cover; /* This makes it fill the screen */
-  background-position: center; /* Center the image */
-  background-repeat: no-repeat; /* No repeating */
-  background-attachment: fixed; /* Optional: keeps it still when scrolling */
-  min-height: 100vh; /* Full viewport height */
+  background-size: cover;
+  /* This makes it fill the screen */
+  background-position: center;
+  /* Center the image */
+  background-repeat: no-repeat;
+  /* No repeating */
+  background-attachment: fixed;
+  /* Optional: keeps it still when scrolling */
+  min-height: 100vh;
+  /* Full viewport height */
   margin: 0;
 }
 
@@ -58,6 +63,7 @@ body {
   font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
   font-size: 74px;
 }
+
 .GameSelect {
   display: flex;
   flex-wrap: wrap;
@@ -73,6 +79,7 @@ body {
   justify-content: center;
   align-content: center;
 }
+
 .difButtonE {
   box-shadow: inset 0px 1px 0px 0px #3dc21b;
   background: linear-gradient(to bottom, #44c767 5%, #5cbf2a 100%);
@@ -90,10 +97,12 @@ body {
   width: 100px;
   margin: 5px;
 }
+
 .difButtonE:hover {
   background: linear-gradient(to bottom, #5cbf2a 5%, #44c767 100%);
   background-color: #5cbf2a;
 }
+
 .difButtonE:active {
   position: relative;
   top: 1px;
@@ -116,10 +125,12 @@ body {
   width: 100px;
   margin: 5px;
 }
+
 .difButtonM:hover {
   background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
   background-color: #0061a7;
 }
+
 .difButtonM:active {
   position: relative;
   top: 1px;
@@ -142,10 +153,12 @@ body {
   width: 100px;
   margin: 5px;
 }
+
 .difButtonH:hover {
   background: linear-gradient(to bottom, #bd5c2c 5%, #ffa600 100%);
   background-color: #bd5c2c;
 }
+
 .difButtonH:active {
   position: relative;
   top: 1px;
@@ -168,10 +181,12 @@ body {
   width: 100px;
   margin: 5px;
 }
+
 .difButtonX:hover {
   background: linear-gradient(to bottom, #bd2a2a 5%, #c44343 100%);
   background-color: #bd2a2a;
 }
+
 .difButtonX:active {
   position: relative;
   top: 1px;
@@ -193,27 +208,27 @@ body {
   text-shadow: 0px 1px 0px #154682;
   height: 50px;
 }
+
 .gameButton:hover {
   background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
   background-color: #0061a7;
 }
+
 .gameButton:active {
   position: relative;
   top: 1px;
 }
 
+
 .difFooter {
-  position: absolute;
-  z-index: 100;
-  display: flex;
   font-size: 40px;
   font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  flex-wrap: wrap;
-  justify-content: center;
   color: #ffffff;
   margin-bottom: 2px;
   background: #00000058;
+  text-align: center;
 }
+
 .winText {
   position: absolute;
   z-index: 101;
@@ -231,6 +246,7 @@ body {
     20px 20px 0 #251227, 21px 21px 20px rgba(0, 0, 0, 1),
     21px 21px 1px rgba(0, 0, 0, 0.5), 0px 0px 20px rgba(0, 0, 0, 0.2);
 }
+
 .winConfetti {
   position: absolute;
   width: 100vw;
@@ -239,6 +255,7 @@ body {
   object-fit: cover;
   z-index: 100;
 }
+
 .cards-container {
   display: flex;
   flex-wrap: wrap;
@@ -246,6 +263,7 @@ body {
   justify-content: center;
   padding: 24px;
 }
+
 .scene {
   width: 128px;
   height: 128px;
