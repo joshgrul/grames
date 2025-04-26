@@ -1,0 +1,19 @@
+Grames Ideas:
+
+Memory the card game:
+-Generate a grid of pairs based on a given number
+-When two cards are clicked, compare the values, if correct, award points and keep cards flipped if correct
+-If incorrect, reflip cards and do not award points
+-When all pairs have been matched, winstate
+
+Flag guess game:
+-4 boxes with the name inside
+-at the top "what flag is this: "
+
+Guess this country:
+-shape of the country, without the name
+
+
+Simon:
+
+Who goes first (number of players)(colors):

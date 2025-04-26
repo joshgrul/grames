@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+html,
+body {
+  @apply bg-white dark:bg-gray-950;
+
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+  }
+}
+
+body {
+  background-image: url("/background.gif");
+  background-size: cover; /* This makes it fill the screen */
+  background-position: center; /* Center the image */
+  background-repeat: no-repeat; /* No repeating */
+  background-attachment: fixed; /* Optional: keeps it still when scrolling */
+  min-height: 100vh; /* Full viewport height */
+  margin: 0;
+}
+
+.HomeTitle {
+  display: flex;
+  font-size: 82px;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: #92a5de;
+  margin-bottom: 5px;
+  background: #00000058;
+  text-shadow: 0px 0px 0 #899cd5, 1px 1px 0 #8194cd, 2px 2px 0 #788bc4,
+    3px 3px 0 #6f82bb, 4px 4px 0 #677ab3, 5px 5px 0 #5e71aa, 6px 6px 0 #5568a1,
+    7px 7px 0 #4c5f98, 8px 8px 0 #445790, 9px 9px 0 #3b4e87, 10px 10px 0 #32457e,
+    11px 11px 0 #2a3d76, 12px 12px 0 #21346d, 13px 13px 0 #182b64,
+    14px 14px 0 #0f225b, 15px 15px 0 #071a53, 16px 16px 0 #02114a,
+    17px 17px 0 #0b0841, 18px 18px 0 #130039, 19px 19px 0 #1c0930,
+    20px 20px 0 #251227, 21px 21px 20px rgba(0, 0, 0, 1),
+    21px 21px 1px rgba(0, 0, 0, 0.5), 0px 0px 20px rgba(0, 0, 0, 0.2);
+}
+
+.topText {
+  color: #e0dfdc;
+  background: #00000047;
+  letter-spacing: 0.1em;
+  text-shadow: 0 -1px 0 #fff, 0 1px 0 #2e2e2e, 0 2px 0 #2c2c2c, 0 3px 0 #2a2a2a,
+    0 4px 0 #282828, 0 5px 0 #262626, 0 6px 0 #242424, 0 7px 0 #222,
+    0 8px 0 #202020, 0 9px 0 #1e1e1e, 0 10px 0 #1c1c1c, 0 11px 0 #1a1a1a,
+    0 12px 0 #181818, 0 13px 0 #161616, 0 14px 0 #141414, 0 15px 0 #121212,
+    0 22px 30px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-size: 74px;
+}
+.GameSelect {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.buttonDiv {
+  display: flex;
+  line-height: 68px;
+  text-align: center;
+  flex-wrap: wrap;
+  margin-top: 1%;
+  justify-content: center;
+  align-content: center;
+}
+.difButtonE {
+  box-shadow: inset 0px 1px 0px 0px #3dc21b;
+  background: linear-gradient(to bottom, #44c767 5%, #5cbf2a 100%);
+  background-color: #44c767;
+  border-radius: 3px;
+  border: 1px solid #18ab29;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Arial;
+  font-size: 13px;
+  padding: 6px 24px;
+  text-decoration: none;
+  text-shadow: 0px 1px 0px #2f6627;
+  width: 100px;
+  margin: 5px;
+}
+.difButtonE:hover {
+  background: linear-gradient(to bottom, #5cbf2a 5%, #44c767 100%);
+  background-color: #5cbf2a;
+}
+.difButtonE:active {
+  position: relative;
+  top: 1px;
+}
+
+.difButtonM {
+  box-shadow: inset 0px 1px 0px 0px #54a3f7;
+  background: linear-gradient(to bottom, #007dc1 5%, #0061a7 100%);
+  background-color: #007dc1;
+  border-radius: 3px;
+  border: 1px solid #124d77;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Arial;
+  font-size: 13px;
+  padding: 6px 24px;
+  text-decoration: none;
+  text-shadow: 0px 1px 0px #154682;
+  width: 100px;
+  margin: 5px;
+}
+.difButtonM:hover {
+  background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
+  background-color: #0061a7;
+}
+.difButtonM:active {
+  position: relative;
+  top: 1px;
+}
+
+.difButtonH {
+  box-shadow: inset 0px 1px 0px 0px #c2741b;
+  background: linear-gradient(to bottom, #ffa600 5%, #bd5c2c 100%);
+  background-color: #ffa600;
+  border-radius: 3px;
+  border: 1px solid #ab5119;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Arial;
+  font-size: 13px;
+  padding: 6px 24px;
+  text-decoration: none;
+  text-shadow: 0px 1px 0px #662828;
+  width: 100px;
+  margin: 5px;
+}
+.difButtonH:hover {
+  background: linear-gradient(to bottom, #bd5c2c 5%, #ffa600 100%);
+  background-color: #bd5c2c;
+}
+.difButtonH:active {
+  position: relative;
+  top: 1px;
+}
+
+.difButtonX {
+  box-shadow: inset 0px 1px 0px 0px #c21b1b;
+  background: linear-gradient(to bottom, #c44343 5%, #bd2a2a 100%);
+  background-color: #c44343;
+  border-radius: 3px;
+  border: 1px solid #ab1919;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Arial;
+  font-size: 13px;
+  padding: 6px 24px;
+  text-decoration: none;
+  text-shadow: 0px 1px 0px #662828;
+  width: 100px;
+  margin: 5px;
+}
+.difButtonX:hover {
+  background: linear-gradient(to bottom, #bd2a2a 5%, #c44343 100%);
+  background-color: #bd2a2a;
+}
+.difButtonX:active {
+  position: relative;
+  top: 1px;
+}
+
+.gameButton {
+  box-shadow: inset 0px 1px 0px 0px #54a3f7;
+  background: linear-gradient(to bottom, #007dc1 5%, #0061a7 100%);
+  background-color: #007dc1;
+  border-radius: 3px;
+  border: 1px solid #124d77;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 15px;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 6px 24px;
+  text-decoration: none;
+  text-shadow: 0px 1px 0px #154682;
+  height: 50px;
+}
+.gameButton:hover {
+  background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
+  background-color: #0061a7;
+}
+.gameButton:active {
+  position: relative;
+  top: 1px;
+}
+
+.difFooter {
+  position: absolute;
+  z-index: 100;
+  display: flex;
+  font-size: 40px;
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: #ffffff;
+  margin-bottom: 2px;
+  background: #00000058;
+}
+.winText {
+  position: absolute;
+  z-index: 101;
+  top: 50%;
+  translate: 0 -50%;
+  color: #92a5de;
+  font-size: 64px;
+  font-family: "Comic Sans MS";
+  text-shadow: 0px 0px 0 #899cd5, 1px 1px 0 #8194cd, 2px 2px 0 #788bc4,
+    3px 3px 0 #6f82bb, 4px 4px 0 #677ab3, 5px 5px 0 #5e71aa, 6px 6px 0 #5568a1,
+    7px 7px 0 #4c5f98, 8px 8px 0 #445790, 9px 9px 0 #3b4e87, 10px 10px 0 #32457e,
+    11px 11px 0 #2a3d76, 12px 12px 0 #21346d, 13px 13px 0 #182b64,
+    14px 14px 0 #0f225b, 15px 15px 0 #071a53, 16px 16px 0 #02114a,
+    17px 17px 0 #0b0841, 18px 18px 0 #130039, 19px 19px 0 #1c0930,
+    20px 20px 0 #251227, 21px 21px 20px rgba(0, 0, 0, 1),
+    21px 21px 1px rgba(0, 0, 0, 0.5), 0px 0px 20px rgba(0, 0, 0, 0.2);
+}
+.winConfetti {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  top: 0;
+  object-fit: cover;
+  z-index: 100;
+}
+.cards-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  padding: 24px;
+}
+.scene {
+  width: 128px;
+  height: 128px;
+  border: 0px solid #ccc;
+  margin: 0px 0;
+  perspective: 600px;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  transition: transform 250ms;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  position: relative;
+  border-radius: 32px;
+}
+
+.card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card__face {
+  position: absolute;
+  margin-top: 30%;
+  width: 100%;
+  height: 100%;
+  line-height: 128px;
+  color: white;
+  text-align: center;
+  font-weight: bold;
+  font-size: 40px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 32px;
+}
+
+.card__face--front {
+  background: rgb(255, 255, 255);
+}
+
+.card__face--back {
+  background: #c6c6c6;
+  transform: rotateY(180deg);
+}
