@@ -10,6 +10,8 @@ export default function Memory({ difficulty }: { difficulty: number }) {
   const [li, setLi] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const isGameWon = useMemo(() => pairs.every((pair) => pair.isFlipped), [pairs])
+  const [guesses,setGuesses] = useState(0)
+
   async function handleFlip(i: number) {
     if (loading) {
       return;
@@ -30,6 +32,7 @@ export default function Memory({ difficulty }: { difficulty: number }) {
       }
       setLi(null);
       setLoading(false);
+      setGuesses(guesses+1)
       return;
     }
     setLi(i);
@@ -43,7 +46,7 @@ export default function Memory({ difficulty }: { difficulty: number }) {
 
   return (
     <div className="flex flex-col justify-center">
-      <div className="difFooter">Difficulty: {getDifficultyLabel(difficulty)}</div>
+      <div className="difFooter">Difficulty: {getDifficultyLabel(difficulty)}          |            Guesses: {guesses}</div>
       <div className="cards-container">
         {isGameWon && (<>    <h1 className="winText">You Won 😐</h1>
           <img className="winConfetti" src="confetti.gif"></img></>)}

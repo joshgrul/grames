@@ -227,6 +227,7 @@ body {
   margin-bottom: 2px;
   background: #00000058;
   text-align: center;
+  white-space: pre;
 }
 
 .winText {
