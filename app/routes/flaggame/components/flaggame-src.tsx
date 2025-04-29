@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Twemoji from "react-twemoji";
 import { useTimer } from 'react-timer-hook';
+type Flag = {name:string,flag:string}
 
 const TIME_SECONDS = 8
 const flags = [
@@ -110,30 +111,36 @@ const flags = [
 
 
 export default function FlagGame() {
-  const [flag, setFlag] = useState(chooseFlag())
-  const [answers, setAnswers] = useState(answerPicker())
+  const [flag, setFlag] = useState(()=>chooseFlag())
+  const [answers, setAnswers] = useState(()=>answerPicker(flag))
   //var isGameWon = "False"
   const [result, setResult] = useState<"guessing" | "correct" | "incorrect" | "outoftime">("guessing");
   const [guesses, setGuesses] = useState(0)
   const [completed, setCompleted] = useState(0)
-  const [expire, setExpire] = useState(() => {
+  const [expire, setExpire] = useState(()=>calculateTime())
+
+  function calculateTime() {
     const time = new Date();
-    time.setSeconds(time.getSeconds() + TIME_SECONDS); return time
-  })
+    time.setSeconds(time.getSeconds() + TIME_SECONDS); 
+    return time
+  }
 
   const {
     milliseconds,
     isRunning,
     totalMilliseconds,
+    pause,
+    resume,
     restart,
   } = useTimer({
-    expiryTimestamp: expire, autoStart: true, interval:20, onExpire: () => {
+    expiryTimestamp: expire, autoStart: true, interval: 20, onExpire: () => {
       setResult("outoftime");
+      pause();
       setTimeout(() => {
         nextFlag();
       }, 2000);
     }
-    
+
   });
 
   function chooseFlag() {
@@ -141,16 +148,20 @@ export default function FlagGame() {
     return flags[randomIndex]
   }
 
-  function nextFlag(){
-    setFlag(chooseFlag());
-    setAnswers(answerPicker());
+  function nextFlag() {
+    const newFlag = chooseFlag();
+    setFlag(newFlag);
+    setAnswers(answerPicker(newFlag));
     setResult("guessing");
     setGuesses(0);
-   }
+    restart(calculateTime(),true);
+  }
 
   function handleClick(response: any) {
+    if (result != "guessing" && result != "incorrect") return;
     if (response.name === flag.name) {
       setResult("correct");
+      pause();
       setTimeout(() => {
         nextFlag();
         setCompleted(completed + 1);
@@ -163,7 +174,7 @@ export default function FlagGame() {
   }
 
 
-  function shuffleArray(array: any[]) {
+  function shuffleArray<T>(array:T[]) {
     for (var i = array.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var temp = array[i];
@@ -172,25 +183,28 @@ export default function FlagGame() {
     }
     return array
   }
-  function answerPicker() {
-    const randomIndex1 = Math.floor(Math.random() * flags.length);
-    const randomIndex2 = Math.floor(Math.random() * flags.length);
-    const randomIndex3 = Math.floor(Math.random() * flags.length);
-    const randFlags = [
+  function answerPicker(flag:Flag) {
+    const flagsWithoutAnswer = Array.from(flags);
+    const index = flags.indexOf(flag);
+    flagsWithoutAnswer.splice(index,1);
+    const randomIndex1 = Math.floor(Math.random() * flagsWithoutAnswer.length);
+    const randomIndex2 = Math.floor(Math.random() * flagsWithoutAnswer.length);
+    const randomIndex3 = Math.floor(Math.random() * flagsWithoutAnswer.length);
+    const randFlags:Flag[] = [
       flag,
-      flags[randomIndex1],
-      flags[randomIndex2],
-      flags[randomIndex3]
+      flagsWithoutAnswer[randomIndex1],
+      flagsWithoutAnswer[randomIndex2],
+      flagsWithoutAnswer[randomIndex3]
     ]
     return shuffleArray(randFlags)
 
   }
 
   return (<div>
-    <div className="difFooter">Completed: {completed} | Guesses: {guesses}</div>
+    <div className="difFooter">Points: {completed} | Guesses: {guesses}</div>
     <div id="myProgress">
-  <div id="myBar" style={{ width: `${(1 - (totalMilliseconds / (TIME_SECONDS*1000))) * 100}%` }}></div>
-</div>
+      <div id="myBar" style={{ width: `${(1 - (totalMilliseconds / (TIME_SECONDS * 1000))) * 100}%` }}></div>
+    </div>
     <div className="FlagQ">
       What country is this flag?
     </div>
