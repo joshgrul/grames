@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
+import Twemoji from "react-twemoji";
+import { useTimer } from 'react-timer-hook';
 
+const TIME_SECONDS = 8
 const flags = [
   { name: "United States", flag: "🇺🇸" },
   { name: "Canada", flag: "🇨🇦" },
@@ -110,35 +113,52 @@ export default function FlagGame() {
   const [flag, setFlag] = useState(chooseFlag())
   const [answers, setAnswers] = useState(answerPicker())
   //var isGameWon = "False"
-  const [resultMessage, setResultMessage] = useState("");
+  const [result, setResult] = useState<"guessing" | "correct" | "incorrect" | "outoftime">("guessing");
   const [guesses, setGuesses] = useState(0)
   const [completed, setCompleted] = useState(0)
+  const [expire, setExpire] = useState(() => {
+    const time = new Date();
+    time.setSeconds(time.getSeconds() + TIME_SECONDS); return time
+  })
+
+  const {
+    milliseconds,
+    isRunning,
+    totalMilliseconds,
+    restart,
+  } = useTimer({
+    expiryTimestamp: expire, autoStart: true, interval:20, onExpire: () => {
+      setResult("outoftime");
+      setTimeout(() => {
+        nextFlag();
+      }, 2000);
+    }
+    
+  });
 
   function chooseFlag() {
     const randomIndex = Math.floor(Math.random() * flags.length);
     return flags[randomIndex]
   }
 
+  function nextFlag(){
+    setFlag(chooseFlag());
+    setAnswers(answerPicker());
+    setResult("guessing");
+    setGuesses(0);
+   }
+
   function handleClick(response: any) {
     if (response.name === flag.name) {
-      setResultMessage("Correct!");
+      setResult("correct");
       setTimeout(() => {
-        const newFlag = chooseFlag();
-        setFlag(newFlag);
-        setAnswers(shuffleArray([
-          newFlag,
-          flags[Math.floor(Math.random() * flags.length)],
-          flags[Math.floor(Math.random() * flags.length)],
-          flags[Math.floor(Math.random() * flags.length)]
-        ]));
-        setResultMessage("");
-        setGuesses(0);
-        setCompleted(completed+1);
+        nextFlag();
+        setCompleted(completed + 1);
       }, 1000);
-    } 
+    }
     else {
-      setResultMessage("Not quite!");
-      setGuesses(guesses+1);
+      setResult("incorrect");
+      setGuesses(guesses + 1);
     }
   }
 
@@ -166,14 +186,19 @@ export default function FlagGame() {
 
   }
 
-
   return (<div>
     <div className="difFooter">Completed: {completed} | Guesses: {guesses}</div>
+    <div id="myProgress">
+  <div id="myBar" style={{ width: `${(1 - (totalMilliseconds / (TIME_SECONDS*1000))) * 100}%` }}></div>
+</div>
     <div className="FlagQ">
-      What country is this flag?: {flag.flag}
+      What country is this flag?
     </div>
+    <div className="FlagQ2"><Twemoji options={{ ext: ".svg", folder: "svg", className: "flagEmoji" }}>{flag.flag}</Twemoji></div>
     <div className="winDisplay">
-      {resultMessage && <h2>{resultMessage}</h2>}
+      {result == "correct" && <h2 className="correct">Correct!</h2>}
+      {result == "incorrect" && <h2 className="incorrect">Not quite</h2>}
+      {result == "outoftime" && <h2 className="incorrect">You ran out of time!</h2>}
     </div>
     <div className="buttonDiv">
       <button className="flagButton" onClick={() => handleClick(answers[0])}>{answers[0].name}</button>

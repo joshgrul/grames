@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import Twemoji from "react-twemoji";
 
 export default function Memory({ difficulty }: { difficulty: number }) {
   // 4x2
@@ -48,7 +49,7 @@ export default function Memory({ difficulty }: { difficulty: number }) {
     <div className="flex flex-col justify-center">
       <div className="difFooter">Difficulty: {getDifficultyLabel(difficulty)}          |            Guesses: {guesses}</div>
       <div className="cards-container">
-        {isGameWon && (<>    <h1 className="winText">You Won 😐</h1>
+        {isGameWon && (<>    <h1 className="winText">You Won <Twemoji>😐</Twemoji></h1>
           <img className="winConfetti" src="confetti.gif"></img></>)}
 
 
@@ -59,8 +60,8 @@ export default function Memory({ difficulty }: { difficulty: number }) {
               className={`${x.isFlipped ? "is-flipped" : ""} card`}
               onClick={() => handleFlip(i)}
             >
-              <div className="card__face card__face--front">🤔</div>
-              <div className="card__face card__face--back">{x.emoji}</div>
+              <div className="card__face card__face--front"><Twemoji>🤔</Twemoji></div>
+              <div className="card__face card__face--back"><Twemoji>{x.emoji}</Twemoji></div>
             </div>
           </div>
         ))}
