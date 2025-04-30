@@ -153,7 +153,7 @@ export default function FlagGame() {
     setFlag(newFlag);
     setAnswers(answerPicker(newFlag));
     setResult("guessing");
-    setGuesses(0);
+    //setGuesses(0);
     restart(calculateTime(),true);
   }
 
@@ -201,7 +201,7 @@ export default function FlagGame() {
   }
 
   return (<div>
-    <div className="difFooter">Points: {completed} | Guesses: {guesses}</div>
+    <div className="difFooter">Points: {completed}   -   Incorrect Guesses: {guesses}</div>
     <div id="myProgress">
       <div id="myBar" style={{ width: `${(1 - (totalMilliseconds / (TIME_SECONDS * 1000))) * 100}%` }}></div>
     </div>
