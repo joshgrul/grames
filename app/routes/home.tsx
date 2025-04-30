@@ -11,14 +11,16 @@ export default function Home() {
 
   return (
     <div className="HomeDiv">
-      <h1 className="HomeTitle">Grames</h1>
+      <div className="HomeTitle">
+      <img className= "w-full max-w-xl" src="toplogo.png"></img>
+      </div>
       <div className="GameSelect">
         <button className="gameButton" onClick={goToMemory}>
-          Memory Game 🧠
+          <h1 className="E1">Memory Flip</h1><h1 className="E2">Game</h1><h1 className="E3">🧠</h1>
         </button>
-        <button className="gameButton" onClick={goToFlag}>Guess the Flag 🏳️</button>
-        <button className="gameButton">Not Done</button>
-        <button className="gameButton">Not Done</button>
+        <button className="gameButton" onClick={goToFlag}>
+        <h1 className="E4">Guess the</h1><h1 className="E5">Flag</h1><h1 className="E6">🏳️</h1>
+        </button>
       </div>
     </div>
   );

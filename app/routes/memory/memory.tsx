@@ -10,7 +10,7 @@ export default function Memory() {
   
   if(dif == null){
     return (<>
-    <div className="topText">Memory 🧠</div>
+    <div className="topText">🕹️Memory🧠</div>
     <div className="buttonDiv">
     <button className="difButtonE" onClick={()=>setDif(3)}>Easy</button>
     <button className="difButtonM" onClick={()=>setDif(5)}>Normal</button>

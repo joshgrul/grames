@@ -30,6 +30,87 @@ body {
   margin: 0;
 }
 
+.E1 {
+  font-family: Verdana, Geneva, sans-serif;
+font-size: 110%;
+letter-spacing: 0.4px;
+word-spacing: 2px;
+color: #ffffff;
+font-weight: 700;
+text-decoration: none solid rgb(68, 68, 68);
+font-style: normal;
+font-variant: small-caps;
+text-transform: capitalize;
+}
+
+
+.E2 {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 170%;
+  letter-spacing: 0.4px;
+  word-spacing: 2px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none solid rgb(68, 68, 68);
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: capitalize;
+}
+.E3 {
+  font-size: 270%;
+  margin-top: 1rem !important;
+  line-height: 1;
+}
+
+.E4 {
+  font-family: Verdana, Geneva, sans-serif;
+font-size: 110%;
+letter-spacing: 0.4px;
+word-spacing: 2px;
+color: #ffffff;
+font-weight: 700;
+text-decoration: none solid rgb(68, 68, 68);
+font-style: normal;
+font-variant: small-caps;
+text-transform: capitalize;
+}
+
+
+.E5 {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 150%;
+  letter-spacing: 0.4px;
+  word-spacing: 2px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none solid rgb(68, 68, 68);
+  font-style: normal;
+  font-variant: small-caps;
+  text-transform: capitalize;
+}
+.E6 {
+  font-size: 270%;
+  margin-top: 1rem !important;
+  line-height: 1;
+}
+
+
+
+.gameButton h1 {
+  margin: 0;
+  line-height: 1;
+}
+
+.line1, .line2, .line3 {
+  margin: 0;
+  line-height: 1;
+}
+
+.line3 {
+  margin-top: 8px; /* adds space before emoji */
+  font-size: 2.5rem;
+}
+
 .HomeTitle {
   display: flex;
   font-size: 82px;
@@ -62,13 +143,22 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  font-size: 74px;
+  font-size: 120px;
+  font-family: "Arial Black", Gadget, sans-serif;
+letter-spacing: -0.4px;
+word-spacing: 2px;
+font-weight: 700;
+font-style: normal;
+font-variant: small-caps;
+text-transform: none;
 }
 
 .GameSelect {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: wrap; /* Allow buttons to wrap to the next line */
+  justify-content: center; /* Distribute buttons evenly with space */
+  align-items: center; /* Vertically align buttons */
+  gap: 0px; /* Adds space between buttons */
 }
 
 .buttonDiv {
@@ -81,148 +171,291 @@ body {
   align-content: center;
 }
 
-.difButtonE {
+
+.difButton {
   box-shadow: inset 0px 1px 0px 0px #3dc21b;
   background: linear-gradient(to bottom, #44c767 5%, #5cbf2a 100%);
   background-color: #44c767;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 1px solid #18ab29;
   display: inline-block;
   cursor: pointer;
   color: #ffffff;
-  font-family: Arial;
-  font-size: 13px;
-  padding: 6px 24px;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 22px;
+  padding: 20px 50px;
   text-decoration: none;
-  text-shadow: 0px 1px 0px #2f6627;
-  width: 100px;
-  margin: 5px;
+  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0);
+  width: auto;
+  min-width: 220px;
+  margin: 15px;
+  transition: all 0.3s ease-in-out;
+  text-transform: capitalize;
+  font-style: normal;
+  font-variant: small-caps;
+}
+
+.difButtonE {
+  box-shadow: inset 0px 1px 0px 0px #3dc21b;
+  background: linear-gradient(to bottom, #44c767 5%, #5cbf2a 100%);
+  background-color: #44c767;
+  border-radius: 10px;
+  border: 1px solid #18ab29;
+  display: inline-block;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 22px;
+  padding: 20px 50px;
+  text-decoration: none;
+  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0);
+  width: auto;
+  min-width: 220px;
+  margin: 15px;
+  transition: all 0.3s ease-in-out;
+  text-transform: capitalize;
+  font-style: normal;
+  font-variant: small-caps;
+}
+
+.difButton:hover {
+  background: linear-gradient(to bottom, #5cbf2a 5%, #44c767 100%);
+  background-color: #5cbf2a;
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .difButtonE:hover {
   background: linear-gradient(to bottom, #5cbf2a 5%, #44c767 100%);
   background-color: #5cbf2a;
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
+.difButton:active,
 .difButtonE:active {
   position: relative;
-  top: 1px;
+  top: 2px;
+  box-shadow: none;
 }
 
 .difButtonM {
   box-shadow: inset 0px 1px 0px 0px #54a3f7;
   background: linear-gradient(to bottom, #007dc1 5%, #0061a7 100%);
   background-color: #007dc1;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 1px solid #124d77;
   display: inline-block;
   cursor: pointer;
   color: #ffffff;
-  font-family: Arial;
-  font-size: 13px;
-  padding: 6px 24px;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 22px;
+  padding: 20px 50px;
   text-decoration: none;
-  text-shadow: 0px 1px 0px #154682;
-  width: 100px;
-  margin: 5px;
+  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0);
+  width: auto;
+  min-width: 220px;
+  margin: 15px;
+  transition: all 0.3s ease-in-out;
+  text-transform: capitalize;
+  font-style: normal;
+  font-variant: small-caps;
 }
 
 .difButtonM:hover {
   background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
   background-color: #0061a7;
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .difButtonM:active {
   position: relative;
-  top: 1px;
+  top: 2px;
+  box-shadow: none;
 }
 
 .difButtonH {
   box-shadow: inset 0px 1px 0px 0px #c2741b;
   background: linear-gradient(to bottom, #ffa600 5%, #bd5c2c 100%);
   background-color: #ffa600;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 1px solid #ab5119;
   display: inline-block;
   cursor: pointer;
   color: #ffffff;
-  font-family: Arial;
-  font-size: 13px;
-  padding: 6px 24px;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 22px;
+  padding: 20px 50px;
   text-decoration: none;
-  text-shadow: 0px 1px 0px #662828;
-  width: 100px;
-  margin: 5px;
+  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0);
+  width: auto;
+  min-width: 220px;
+  margin: 15px;
+  transition: all 0.3s ease-in-out;
+  text-transform: capitalize;
+  font-style: normal;
+  font-variant: small-caps;
 }
 
 .difButtonH:hover {
   background: linear-gradient(to bottom, #bd5c2c 5%, #ffa600 100%);
   background-color: #bd5c2c;
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .difButtonH:active {
   position: relative;
-  top: 1px;
+  top: 2px;
+  box-shadow: none;
 }
 
 .difButtonX {
   box-shadow: inset 0px 1px 0px 0px #c21b1b;
   background: linear-gradient(to bottom, #c44343 5%, #bd2a2a 100%);
   background-color: #c44343;
-  border-radius: 3px;
+  border-radius: 10px;
   border: 1px solid #ab1919;
   display: inline-block;
   cursor: pointer;
   color: #ffffff;
-  font-family: Arial;
-  font-size: 13px;
-  padding: 6px 24px;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 22px;
+  padding: 20px 50px;
   text-decoration: none;
-  text-shadow: 0px 1px 0px #662828;
-  width: 100px;
-  margin: 5px;
+  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0); /* Added text-shadow */
+  width: auto;
+  min-width: 220px;
+  margin: 15px;
+  transition: all 0.3s ease-in-out;
+  text-transform: capitalize;
+  font-style: normal;
+  font-variant: small-caps;
 }
 
 .difButtonX:hover {
   background: linear-gradient(to bottom, #bd2a2a 5%, #c44343 100%);
   background-color: #bd2a2a;
+  transform: scale(1.1);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 .difButtonX:active {
   position: relative;
-  top: 1px;
+  top: 2px;
+  box-shadow: none;
 }
+
+
+
+
+
+
+
 
 .gameButton {
-  box-shadow: inset 0px 1px 0px 0px #54a3f7;
-  background: linear-gradient(to bottom, #007dc1 5%, #0061a7 100%);
-  background-color: #007dc1;
-  border-radius: 3px;
-  border: 1px solid #124d77;
-  display: inline-block;
-  cursor: pointer;
-  color: #ffffff;
-  font-size: 15px;
+  display: flex;
   font-family: Arial, Helvetica, sans-serif;
-  padding: 6px 24px;
+  font-weight: bold;
+  padding: 11px 33px;
   text-decoration: none;
-  text-shadow: 0px 1px 0px #154682;
-  height: 50px;
-  margin-right: 1%;
-  font-size: 20px;
-  font-family: "Arial Black", Gadget, sans-serif;
-  text-shadow: 2px 2px 0 #2e2e2e, 2px 2px 2px rgba(206, 89, 55, 0);
+  font-size: 45px;
+  color: white;
+  background: linear-gradient(45deg, #744ad5, #7e50e9);
+  transition: 1s;
+  box-shadow: 6px 6px 0 black;
+  border: none;
+  cursor: pointer;
+  margin: 0.5%;
+  text-shadow: 2px 2px 0 #1d1d1d, 2px 2px 0 #070707, 2px 2px 2px rgba(206, 89, 55, 0);
+  max-width: 250px;
+  flex-direction: column;
+  align-items: center;
+  min-width: 150px; /* Ensures buttons don't become too small */
 }
 
+/* Focus Effect */
+.gameButton:focus {
+  outline: none;
+}
+
+/* Hover Effect */
 .gameButton:hover {
-  background: linear-gradient(to bottom, #0061a7 5%, #007dc1 100%);
-  background-color: #0061a7;
+  transition: 0.5s;
+  box-shadow: 10px 10px 0 #3f0088;
+  transform: scale(1.1);
+  background: linear-gradient(45deg, #7e50e9, #744ad5);
+  text-shadow: 2px 2px 0 #2e2e2e, 4px 4px 0 #535353, 2px 2px 2px rgba(206, 89, 55, 0);
 }
 
-.gameButton:active {
-  position: relative;
-  top: 1px;
+/* Hover Effect on Second Element */
+.gameButton .second {
+  transition: 0.5s;
+  margin-right: 0px;
 }
+
+.gameButton:hover .second {
+  transition: 0.5s;
+  margin-right: 45px;
+}
+
+
+.span {
+  transform: skewX(15deg);
+}
+
+.second {
+  width: 20px;
+  margin-left: 30px;
+  position: relative;
+  top: 12%;
+}
+
+.one {
+  transition: 0.4s;
+  transform: translateX(-60%);
+}
+
+.two {
+  transition: 0.5s;
+  transform: translateX(-30%);
+}
+
+.gameButton:hover .three {
+  animation: color_anim 1s infinite 0.2s;
+}
+
+.gameButton:hover .one {
+  transform: translateX(0%);
+  animation: color_anim 1s infinite 0.6s;
+}
+
+.gameButton:hover .two {
+  transform: translateX(0%);
+  animation: color_anim 1s infinite 0.4s;
+}
+
+@keyframes color_anim {
+  0% {
+    fill: white;
+  }
+
+  50% {
+    fill: #000cb6;
+  }
+
+  100% {
+    fill: white;
+  }
+}
+
+
+
+
+
+
+
 
 
 .difFooter {
