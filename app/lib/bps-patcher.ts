@@ -6,6 +6,8 @@
 export const FIRERED_V1_0_CRC32 = 0xdd88761c;
 export const FRLG_PLUS_151_CRC32 = 0x964763c0;
 export const FIRERED_V1_1_CRC32 = 0x84ee4776;
+export const LEAFGREEN_V1_0_CRC32 = 0xd69c96cc;
+export const LEAFGREEN_V1_1_CRC32 = 0xdaffecec;
 
 const CRC32_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -209,23 +211,54 @@ export function applyBpsPatch(
   return target;
 }
 
+export interface GbaHeaderInfo {
+  title: string;
+  gameCode: string;
+}
+
+export function readGbaHeader(bytes: Uint8Array): GbaHeaderInfo {
+  if (bytes.length < 0xb2) {
+    return { title: "", gameCode: "" };
+  }
+  let title = "";
+  for (let i = 0xa0; i < 0xac; i += 1) {
+    const ch = bytes[i];
+    if (ch === 0) break;
+    if (ch >= 32 && ch <= 126) title += String.fromCharCode(ch);
+  }
+  let gameCode = "";
+  for (let i = 0xac; i < 0xb0; i += 1) {
+    const ch = bytes[i];
+    if (ch >= 32 && ch <= 126) gameCode += String.fromCharCode(ch);
+  }
+  return { title: title.trim(), gameCode: gameCode.trim() };
+}
+
 export type RomDetectionResult =
-  | { kind: "firered-v1.0"; crc: string }
-  | { kind: "frlg-plus-1.5.1"; crc: string }
-  | { kind: "firered-v1.1"; crc: string }
-  | { kind: "other-gba"; crc: string };
+  | { kind: "firered-v1.0"; crc: string; header: GbaHeaderInfo }
+  | { kind: "frlg-plus-1.5.1"; crc: string; header: GbaHeaderInfo }
+  | { kind: "firered-v1.1"; crc: string; header: GbaHeaderInfo }
+  | { kind: "leafgreen-v1.0" | "leafgreen-v1.1"; crc: string; header: GbaHeaderInfo }
+  | { kind: "other-gba"; crc: string; header: GbaHeaderInfo };
 
 export function detectGbaRom(bytes: Uint8Array): RomDetectionResult {
   const checksum = crc32(bytes);
   const crc = formatCrc32(checksum);
+  const header = readGbaHeader(bytes);
   if (checksum === FIRERED_V1_0_CRC32) {
-    return { kind: "firered-v1.0", crc };
+    return { kind: "firered-v1.0", crc, header };
   }
   if (checksum === FRLG_PLUS_151_CRC32) {
-    return { kind: "frlg-plus-1.5.1", crc };
+    return { kind: "frlg-plus-1.5.1", crc, header };
   }
   if (checksum === FIRERED_V1_1_CRC32) {
-    return { kind: "firered-v1.1", crc };
+    return { kind: "firered-v1.1", crc, header };
   }
-  return { kind: "other-gba", crc };
+  if (checksum === LEAFGREEN_V1_0_CRC32) {
+    return { kind: "leafgreen-v1.0", crc, header };
+  }
+  if (checksum === LEAFGREEN_V1_1_CRC32) {
+    return { kind: "leafgreen-v1.1", crc, header };
+  }
+  return { kind: "other-gba", crc, header };
 }
