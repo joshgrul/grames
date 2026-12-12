@@ -30,8 +30,27 @@ import {
   saveStoredCartridge,
   type StoredCartridge,
 } from "~/lib/rom-vault";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import { recordGamePlay } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Play Pokemon FireRed & LeafGreen+ 1.5.1 in your browser with a built-in 60 FPS mGBA WebAssembly handheld console, automatic frlgPlus.bps patching, save states, fast-forward, and gamepad support.";
+  return buildPageMeta({
+    title: "Pokemon FRLG+ 1.5.1 Web GBA Emulator Console — GRames 2027",
+    description,
+    path: "/frlg",
+    keywords:
+      "Pokemon FRLG Plus 1.5.1, FireRed LeafGreen Plus web emulator, GBA emulator in browser, mGBA WebAssembly, BPS ROM patcher, GRames",
+    jsonLd: buildGameJsonLd({
+      name: "Pokemon FRLG+ 1.5.1 Handheld Console",
+      description,
+      path: "/frlg",
+      genre: "Role-Playing / Retro Emulator",
+    }),
+  });
+}
 
 const FRLG_FEATURES = [
   {

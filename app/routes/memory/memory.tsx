@@ -2,15 +2,34 @@ import { useEffect, useState } from "react";
 import { GameHeader } from "~/components/GameHeader";
 import { MEMORY_THEMES } from "~/data/memory-themes";
 import { MEMORY_DIFFICULTIES } from "~/lib/memory-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import { loadStats, subscribeStats } from "~/lib/storage";
 import MemoryGame from "./components/memory-game";
+
+export function meta() {
+  const description =
+    "Play Memory Flip free online: 3D card matching with 4 difficulty grids (Easy to Expert), 4 themed card decks, combo streaks, timers, and star ratings.";
+  return buildPageMeta({
+    title: "Memory Flip — Free 3D Card Matching Game | GRames 2027",
+    description,
+    path: "/memory",
+    keywords:
+      "memory card game online, free memory match game, 3D card flip game, concentration puzzle, GRames Memory Flip",
+    jsonLd: buildGameJsonLd({
+      name: "Memory Flip",
+      description,
+      path: "/memory",
+      genre: "Memory / Puzzle",
+    }),
+  });
+}
 
 export default function MemoryRoute() {
   const [selectedPairs, setSelectedPairs] = useState<number | null>(null);
   const [themeId, setThemeId] = useState<string>(MEMORY_THEMES[0].id);
   const [bestMovesMap, setBestMovesMap] = useState<Partial<Record<number, number>>>(
-    () => loadStats().bests.memoryBestMoves
+    {}
   );
 
   useEffect(() => {

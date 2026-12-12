@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /emulator-frame.html
+
+Sitemap: https://grames.jogr.tech/sitemap.xml

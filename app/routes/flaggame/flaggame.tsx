@@ -18,6 +18,7 @@ import {
   getFlagsByRegion,
   type FlagRound,
 } from "~/lib/flag-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -25,6 +26,24 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Test your world geography in Flag Blitz: identify 100+ crisp SVG country flags across Blitz, Zen practice, and 15-Flag Speedrun modes with region filters and keyboard shortcuts.";
+  return buildPageMeta({
+    title: "Flag Blitz — Free World Flag Quiz Game | GRames 2027",
+    description,
+    path: "/flaggame",
+    keywords:
+      "guess the flag game, world flag quiz online, geography flag trivia, free flag speedrun game, GRames Flag Blitz",
+    jsonLd: buildGameJsonLd({
+      name: "Flag Blitz",
+      description,
+      path: "/flaggame",
+      genre: "Trivia / Geography",
+    }),
+  });
+}
 
 type FlagMode = "blitz" | "zen" | "speedrun";
 type RoundState = "playing" | "correct" | "wrong" | "timeout";
@@ -37,7 +56,10 @@ export default function FlagGameRoute() {
   const [region, setRegion] = useState<RegionFilter>("All");
   const pool = useMemo(() => getFlagsByRegion(region), [region]);
 
-  const [round, setRound] = useState<FlagRound>(() => createFlagRound(pool));
+  const [round, setRound] = useState<FlagRound>(() => ({
+    target: pool[0],
+    options: pool.slice(0, 4),
+  }));
   const [deck, setDeck] = useState<FlagRound[]>([]);
   const [deckIndex, setDeckIndex] = useState(0);
 
@@ -53,14 +75,13 @@ export default function FlagGameRoute() {
 
   const [timeLeftMs, setTimeLeftMs] = useState(BLITZ_TIME_MS);
   const [speedrunElapsedMs, setSpeedrunElapsedMs] = useState(0);
-  const [bestScore, setBestScore] = useState(
-    () => loadStats().bests.flagBestScore
-  );
+  const [bestScore, setBestScore] = useState(0);
 
   const nextTimerRef = useRef<number | null>(null);
-  const speedrunStartRef = useRef<number>(Date.now());
+  const speedrunStartRef = useRef<number>(0);
 
   useEffect(() => {
+    setRound(createFlagRound(getFlagsByRegion("All")));
     setBestScore(loadStats().bests.flagBestScore);
     return subscribeStats(() =>
       setBestScore(loadStats().bests.flagBestScore)

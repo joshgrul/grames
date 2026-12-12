@@ -10,26 +10,22 @@ import {
 
 import type { Route } from "./+types/root";
 import { AppShell } from "~/components/AppShell";
+import { buildHomeJsonLd, buildPageMeta } from "~/lib/seo";
 import "./app.css";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "GRames 2027 — Modern Web Arcade" },
-  {
-    name: "description",
-    content:
-      "Play Pokemon FRLG+ 1.5.1 on a built-in GBA handheld console plus 7 modern browser mini-games on grames.jogr.tech.",
-  },
-  { property: "og:title", content: "GRames 2027 — Modern Web Arcade" },
-  {
-    property: "og:description",
-    content:
-      "Seven instant-play browser arcade games with synthesized Web Audio, high scores, and unlockable trophies.",
-  },
-  { name: "theme-color", content: "#070711" },
-];
+export const meta: Route.MetaFunction = () =>
+  buildPageMeta({
+    title: "GRames 2027 — Free Browser Arcade & Pokemon FRLG+ 1.5.1 GBA Console",
+    description:
+      "Play Pokemon FireRed & LeafGreen+ 1.5.1 on a built-in mGBA handheld console plus 7 modern browser mini-games with Web Audio and trophies on grames.jogr.tech.",
+    path: "/",
+    jsonLd: buildHomeJsonLd(),
+  });
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/icon.png", type: "image/png" },
+  { rel: "apple-touch-icon", href: "/icon.png" },
+  { rel: "manifest", href: "/site.webmanifest" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
     rel: "preconnect",
@@ -48,6 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#070711" />
         <Meta />
         <Links />
       </head>

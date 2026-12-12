@@ -3,8 +3,10 @@ import { Link } from "react-router";
 import { CheckCircle2, Lock, RotateCcw, Trophy } from "lucide-react";
 import { GameHeader } from "~/components/GameHeader";
 import { GAMES } from "~/data/games";
+import { buildPageMeta } from "~/lib/seo";
 import {
   ACHIEVEMENTS,
+  createDefaultStats,
   getBestSummaryForGame,
   loadStats,
   resetStats,
@@ -12,8 +14,18 @@ import {
   type PlayerStats,
 } from "~/lib/storage";
 
+export function meta() {
+  return buildPageMeta({
+    title: "Trophy Cabinet & High Scores — GRames 2027",
+    description:
+      "Track your GRames 2027 personal bests, session counts, and all 11 unlockable arcade achievements across every game cabinet.",
+    path: "/stats",
+    keywords: "GRames stats, browser arcade high scores, game achievements, trophy cabinet",
+  });
+}
+
 export default function StatsPage() {
-  const [stats, setStats] = useState<PlayerStats>(() => loadStats());
+  const [stats, setStats] = useState<PlayerStats>(() => createDefaultStats());
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {

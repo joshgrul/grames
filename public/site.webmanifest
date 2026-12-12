@@ -1,0 +1,19 @@
+{
+  "name": "GRames 2027 — Modern Web Arcade",
+  "short_name": "GRames 2027",
+  "description": "Free browser arcade by Joshua Grullon featuring a built-in Pokemon FRLG+ 1.5.1 GBA handheld emulator plus 7 instant-play mini-games.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070711",
+  "theme_color": "#070711",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

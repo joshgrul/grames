@@ -18,6 +18,7 @@ import {
   pickRandomWinner,
   type PlayerSlot,
 } from "~/lib/picker-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -25,6 +26,25 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Pick who goes first in seconds for board game night! Drop fingers on the multi-touch Orb Pad or spin a 2–8 player neon Roster Wheel to choose a winner or full turn order.";
+  return buildPageMeta({
+    title: "Who Goes First — Free Finger & Turn Order Picker | GRames 2027",
+    description,
+    path: "/whogoesfirst",
+    keywords:
+      "who goes first app, finger chooser online, random turn order picker, board game first player picker, GRames",
+    jsonLd: buildGameJsonLd({
+      name: "Who Goes First",
+      description,
+      path: "/whogoesfirst",
+      genre: "Party / Utility",
+      playMode: "MultiPlayer",
+    }),
+  });
+}
 
 type PickerTab = "roster" | "pad";
 
@@ -46,9 +66,7 @@ export default function WhoGoesFirstRoute() {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [winner, setWinner] = useState<PlayerSlot | null>(null);
   const [turnOrder, setTurnOrder] = useState<PlayerSlot[]>([]);
-  const [totalPicks, setTotalPicks] = useState(
-    () => loadStats().bests.whoGoesFirstSpins
-  );
+  const [totalPicks, setTotalPicks] = useState(0);
 
   // Touch / Orb Pad state
   const [orbs, setOrbs] = useState<PadOrb[]>([]);

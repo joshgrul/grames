@@ -33,6 +33,13 @@ import {
   pickRandomWinner,
 } from "~/lib/picker-engine";
 import {
+  SITE_URL,
+  buildGameJsonLd,
+  buildHomeJsonLd,
+  buildPageMeta,
+  canonicalUrlFor,
+} from "~/lib/seo";
+import {
   evaluateSimonInput,
   getExpectedSequence,
   getPlaybackStepMs,
@@ -253,5 +260,57 @@ describe("Beat BPS1 patcher & FRLG+ 1.5.1 patch", () => {
 
     const result = applyBpsPatch(source, fullPatch);
     expect(Array.from(result)).toEqual(Array.from(expectedTarget));
+  });
+});
+
+describe("SEO metadata and crawl assets", () => {
+  it("builds canonical URLs, Open Graph, Twitter cards, and JSON-LD", () => {
+    expect(canonicalUrlFor("/")).toBe(`${SITE_URL}/`);
+    expect(canonicalUrlFor("/frlg")).toBe(`${SITE_URL}/frlg`);
+
+    const meta = buildPageMeta({
+      title: "Neon 2048",
+      description: "Sliding tile puzzle",
+      path: "/2048",
+      jsonLd: buildGameJsonLd({
+        name: "Neon 2048",
+        description: "Sliding tile puzzle",
+        path: "/2048",
+        genre: "Puzzle",
+      }),
+    });
+
+    expect(meta).toContainEqual({
+      tagName: "link",
+      rel: "canonical",
+      href: `${SITE_URL}/2048`,
+    });
+    expect(meta).toContainEqual({
+      property: "og:image",
+      content: `${SITE_URL}/og-card.png`,
+    });
+    expect(meta).toContainEqual({
+      name: "twitter:card",
+      content: "summary_large_image",
+    });
+
+    const homeGraph = buildHomeJsonLd()["@graph"] as Array<Record<string, unknown>>;
+    expect(homeGraph).toHaveLength(2);
+    expect(homeGraph[1].numberOfItems).toBe(GAMES.length);
+  });
+
+  it("includes robots.txt, sitemap.xml covering every game route, and og-card.png", () => {
+    const robots = fs.readFileSync(path.resolve("public/robots.txt"), "utf8");
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+
+    const sitemap = fs.readFileSync(path.resolve("public/sitemap.xml"), "utf8");
+    expect(sitemap).toContain(`<loc>${SITE_URL}/</loc>`);
+    expect(sitemap).toContain(`<loc>${SITE_URL}/stats</loc>`);
+    for (const game of GAMES) {
+      expect(sitemap).toContain(`<loc>${SITE_URL}${game.path}</loc>`);
+    }
+
+    expect(fs.existsSync(path.resolve("public/og-card.png"))).toBe(true);
+    expect(fs.existsSync(path.resolve("public/site.webmanifest"))).toBe(true);
   });
 });

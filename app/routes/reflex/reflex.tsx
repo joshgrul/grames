@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Crosshair, Flame, RotateCcw, Timer, Zap } from "lucide-react";
 import { ConfettiBurst } from "~/components/ConfettiBurst";
 import { GameHeader } from "~/components/GameHeader";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -9,6 +10,24 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Measure your millisecond reaction speed in Reflex Arena! Compete across a 5-round Lightning Reflex timer with false-start detection and a 30-second neon Target Grid aim sprint.";
+  return buildPageMeta({
+    title: "Reflex Arena — Free Millisecond Reaction Time Test | GRames 2027",
+    description,
+    path: "/reflex",
+    keywords:
+      "reaction time test, reflex speed test online, aim trainer grid rush, millisecond reflex benchmark, GRames Reflex Arena",
+    jsonLd: buildGameJsonLd({
+      name: "Reflex Arena",
+      description,
+      path: "/reflex",
+      genre: "Action / Speed",
+    }),
+  });
+}
 
 type ReflexMode = "lightning" | "grid";
 type LightningPhase = "idle" | "waiting" | "ready" | "early" | "result" | "done";
@@ -44,12 +63,8 @@ export default function ReflexArenaRoute() {
   const [combo, setCombo] = useState(0);
   const [gridScore, setGridScore] = useState(0);
 
-  const [bestAvgMs, setBestAvgMs] = useState<number | null>(
-    () => loadStats().bests.reflexBestAvgMs
-  );
-  const [bestGrid, setBestGrid] = useState<number>(
-    () => loadStats().bests.reflexBestGridScore
-  );
+  const [bestAvgMs, setBestAvgMs] = useState<number | null>(null);
+  const [bestGrid, setBestGrid] = useState<number>(0);
 
   useEffect(() => {
     const sync = () => {

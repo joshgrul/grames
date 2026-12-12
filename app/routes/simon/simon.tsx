@@ -9,6 +9,7 @@ import {
   nextSequenceStep,
   type SimonMode,
 } from "~/lib/simon-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -16,6 +17,24 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Play Simon Pulse free online: a neon audio-pattern memory game with live Web Audio synth harmonies, Classic, Turbo, and reverse Mirror modes, plus Q/W/A/S keyboard shortcuts.";
+  return buildPageMeta({
+    title: "Simon Pulse — Free Neon Audio Memory Game | GRames 2027",
+    description,
+    path: "/simon",
+    keywords:
+      "simon says game online, memory pattern game, audio synth memory game, mirror simon mode, GRames Simon Pulse",
+    jsonLd: buildGameJsonLd({
+      name: "Simon Pulse",
+      description,
+      path: "/simon",
+      genre: "Memory / Rhythm",
+    }),
+  });
+}
 
 type Phase = "idle" | "watching" | "playing" | "gameover";
 
@@ -46,7 +65,7 @@ export default function SimonRoute() {
   const [celebrate, setCelebrate] = useState(false);
 
   const [bestByMode, setBestByMode] = useState<Partial<Record<string, number>>>(
-    () => loadStats().bests.simonBestRound
+    {}
   );
 
   const timersRef = useRef<number[]>([]);

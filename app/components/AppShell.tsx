@@ -12,6 +12,7 @@ import { GAMES } from "~/data/games";
 import { sound } from "~/lib/sound";
 import {
   ACHIEVEMENTS,
+  createDefaultStats,
   loadStats,
   subscribeAchievements,
   subscribeStats,
@@ -23,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const [soundOn, setSoundOn] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [stats, setStats] = useState<PlayerStats>(() => loadStats());
+  const [stats, setStats] = useState<PlayerStats>(() => createDefaultStats());
   const [toast, setToast] = useState<AchievementDef | null>(null);
 
   useEffect(() => {
@@ -82,6 +83,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => setMenuOpen((o) => !o)}
+                aria-label="Games menu"
+                aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-violet-400/40 hover:bg-white/10 sm:text-sm"
               >
@@ -140,6 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* Trophy Cabinet / Stats */}
             <Link
               to="/stats"
+              aria-label={`Trophy Cabinet: ${unlockedCount} of ${ACHIEVEMENTS.length} achievements unlocked`}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition sm:text-sm ${
                 location.pathname === "/stats"
                   ? "border-amber-400/50 bg-amber-500/15 text-amber-200"

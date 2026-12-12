@@ -15,6 +15,7 @@ import {
   type CountrySilhouette,
 } from "~/data/countries";
 import { shuffle } from "~/lib/memory-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -22,6 +23,24 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Guess the nation from 52 real Natural Earth SVG country outlines! Play 10-Round Challenge, Endless, or Pro Type autocomplete mode with progressive continent, capital, and fact hints.";
+  return buildPageMeta({
+    title: "Country Silhouette — Guess the Country Outline Quiz | GRames 2027",
+    description,
+    path: "/country",
+    keywords:
+      "country silhouette game, guess the country outline, geography map quiz online, worldle alternative, GRames Country Silhouette",
+    jsonLd: buildGameJsonLd({
+      name: "Country Silhouette",
+      description,
+      path: "/country",
+      genre: "Trivia / Geography",
+    }),
+  });
+}
 
 type InputMode = "choice" | "type";
 type SessionMode = "challenge10" | "endless";
@@ -55,7 +74,10 @@ export default function CountrySilhouetteRoute() {
   const [inputMode, setInputMode] = useState<InputMode>("choice");
   const [sessionMode, setSessionMode] = useState<SessionMode>("challenge10");
   const [usedCodes, setUsedCodes] = useState<Set<string>>(() => new Set());
-  const [round, setRound] = useState<CountryRound>(() => buildCountryRound());
+  const [round, setRound] = useState<CountryRound>(() => ({
+    target: COUNTRY_SILHOUETTES[0],
+    options: COUNTRY_SILHOUETTES.slice(0, 4),
+  }));
   const [roundNumber, setRoundNumber] = useState(1);
 
   const [hintsRevealed, setHintsRevealed] = useState(0); // 0..3
@@ -71,11 +93,10 @@ export default function CountrySilhouetteRoute() {
   const [correctCount, setCorrectCount] = useState(0);
   const [gameOver, setGameOver] = useState(false);
 
-  const [bestScore, setBestScore] = useState(
-    () => loadStats().bests.countryBestScore
-  );
+  const [bestScore, setBestScore] = useState(0);
 
   useEffect(() => {
+    setRound(buildCountryRound());
     setBestScore(loadStats().bests.countryBestScore);
     return subscribeStats(() =>
       setBestScore(loadStats().bests.countryBestScore)

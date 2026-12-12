@@ -1,7 +1,17 @@
 import type { Config } from "@react-router/dev/config";
 
 export default {
-  // Config options...
-  // Server-side render by default, to enable SPA mode set this to `false`
   ssr: false,
+  prerender: [
+    "/",
+    "/frlg",
+    "/stats",
+    "/memory",
+    "/flaggame",
+    "/country",
+    "/simon",
+    "/whogoesfirst",
+    "/reflex",
+    "/2048",
+  ],
 } satisfies Config;

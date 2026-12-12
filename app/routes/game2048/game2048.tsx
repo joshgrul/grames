@@ -13,6 +13,7 @@ import {
   type Board,
   type Direction,
 } from "~/lib/game2048-engine";
+import { buildGameJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   loadStats,
@@ -20,6 +21,24 @@ import {
   subscribeStats,
   unlockAchievement,
 } from "~/lib/storage";
+
+export function meta() {
+  const description =
+    "Play Neon 2048 free in your browser with Arrow/WASD and touch-swipe controls, 1-step Undo, Endless mode past 2048, and pitch-scaled Web Audio merge sounds.";
+  return buildPageMeta({
+    title: "Neon 2048 — Free Sliding Tile Puzzle Game | GRames 2027",
+    description,
+    path: "/2048",
+    keywords:
+      "play 2048 online free, 2048 with undo, neon 2048 browser game, endless 2048 puzzle, GRames",
+    jsonLd: buildGameJsonLd({
+      name: "Neon 2048",
+      description,
+      path: "/2048",
+      genre: "Puzzle / Strategy",
+    }),
+  });
+}
 
 const TILE_STYLES: Record<number, string> = {
   0: "bg-white/[0.04] border-white/[0.06] text-transparent",
@@ -43,8 +62,15 @@ function getTileClass(val: number): string {
   );
 }
 
+const STATIC_STARTER_BOARD: Board = [
+  [0, 0, 0, 0],
+  [0, 2, 0, 0],
+  [0, 0, 2, 0],
+  [0, 0, 0, 0],
+];
+
 export default function Game2048Route() {
-  const [board, setBoard] = useState<Board>(() => createInitialBoard());
+  const [board, setBoard] = useState<Board>(STATIC_STARTER_BOARD);
   const [prevSnapshot, setPrevSnapshot] = useState<{
     board: Board;
     score: number;
@@ -54,13 +80,12 @@ export default function Game2048Route() {
   const [keepPlaying, setKeepPlaying] = useState(false);
   const [gameOver, setGameOver] = useState(false);
 
-  const [bestScore, setBestScore] = useState(
-    () => loadStats().bests.game2048BestScore
-  );
+  const [bestScore, setBestScore] = useState(0);
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    setBoard(createInitialBoard());
     setBestScore(loadStats().bests.game2048BestScore);
     return subscribeStats(() =>
       setBestScore(loadStats().bests.game2048BestScore)

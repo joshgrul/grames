@@ -14,14 +14,28 @@ import {
 } from "lucide-react";
 import { CATEGORIES, GAMES, type GameCategory } from "~/data/games";
 import { loadStoredCartridge } from "~/lib/rom-vault";
+import { buildHomeJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import {
   ACHIEVEMENTS,
+  createDefaultStats,
   getBestSummaryForGame,
   loadStats,
   subscribeStats,
   type PlayerStats,
 } from "~/lib/storage";
+
+export function meta() {
+  return buildPageMeta({
+    title: "GRames 2027 — Free Browser Arcade & Pokemon FRLG+ 1.5.1 GBA Console",
+    description:
+      "Play Pokemon FireRed & LeafGreen+ 1.5.1 on a built-in mGBA handheld console plus 7 free browser games: Memory Flip, Flag Blitz, Country Silhouette, Simon Pulse, Who Goes First, Reflex Arena, and Neon 2048.",
+    path: "/",
+    keywords:
+      "GRames, GRames 2027, free browser games, web arcade, Pokemon FRLG Plus 1.5.1 emulator, GBA web emulator, Flag Blitz, Country Silhouette quiz, Memory Flip, Simon game, Neon 2048, reaction time test",
+    jsonLd: buildHomeJsonLd(),
+  });
+}
 
 const BADGE_STYLE: Record<string, string> = {
   Featured: "border-rose-400/50 bg-rose-500/20 text-rose-200",
@@ -33,7 +47,7 @@ const BADGE_STYLE: Record<string, string> = {
 export default function Home() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<GameCategory>("All");
-  const [stats, setStats] = useState<PlayerStats>(() => loadStats());
+  const [stats, setStats] = useState<PlayerStats>(() => createDefaultStats());
   const [cachedCartName, setCachedCartName] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,7 +77,7 @@ export default function Home() {
       <section className="flex flex-col items-center text-center pt-2">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
           <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-          <span>grames.jogr.tech • v2.0 Arcade</span>
+          <span>grames.jogr.tech • v2.2 Arcade</span>
         </div>
 
         <img

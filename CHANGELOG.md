@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.2.0] — 2026-12-12 (Google SEO, Static Pre-Rendering & QA Polish)
+
+### Added
+- **Static Pre-Rendering (`prerender`)**: All 10 routes (`/`, `/frlg`, `/memory`, `/flaggame`, `/country`, `/simon`, `/whogoesfirst`, `/reflex`, `/2048`, `/stats`) now pre-render full crawlable static HTML at build time instead of a client-only loading shell.
+- **Per-Route SEO & Structured Data (`app/lib/seo.ts`)**: Unique `<title>`, meta descriptions, keywords, `<link rel="canonical">` targeting `https://grames.jogr.tech`, Open Graph, Twitter Cards, and Schema.org `WebSite` / `ItemList` / `VideoGame` JSON-LD across every route.
+- **Crawl & Social Assets**: Added plain-text `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest`, and a bespoke 1200×630 branded `public/og-card.png` social preview card.
+
+### Fixed
+- **Hydration Consistency (React #418)**: Replaced non-deterministic initial render state (`loadStats()`, `Math.random()`, `Date.now()`) across routes and `AppShell` with deterministic defaults hydrated in `useEffect`.
+- **Mobile Accessibility**: Added `aria-label="Games menu"` and `aria-haspopup="menu"` to the header Games switcher button (which hides its text label below `sm`), plus an accessible label on the Trophy Cabinet header link.
+- **Stale Metadata & Copy**: Updated `og:description`, GitHub repo description, home lobby version badge, and README achievement/route counts to reflect all 8 cabinets (FRLG+ 1.5.1 + 7 mini-games) and 11 achievements.
+
+---
+
 ## [2.1.0] — 2026-12-12 (Custom Domain & FRLG+ 1.5.1 Handheld Console)
 
 ### Added

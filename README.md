@@ -6,7 +6,7 @@
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06b6d4?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
 [![CI](https://github.com/joshgrul/grames/actions/workflows/ci.yml/badge.svg)](https://github.com/joshgrul/grames/actions/workflows/ci.yml)
 
-**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.1)** transforms it into a complete, instant-play modern browser arcade featuring a **front-and-center GBA handheld console for Pokemon FireRed & LeafGreen+ 1.5.1**, **7 polished original mini-games**, a zero-asset Web Audio synthesizer, local high-score persistence, unlockable achievements, and an automated test & CI pipeline.
+**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.2)** transforms it into a complete, statically pre-rendered modern browser arcade featuring a **front-and-center GBA handheld console for Pokemon FireRed & LeafGreen+ 1.5.1**, **7 polished original mini-games**, a zero-asset Web Audio synthesizer, local high-score persistence, 11 unlockable achievements, full search-engine optimization (per-route static HTML, sitemaps, JSON-LD, Open Graph), and an automated test & CI pipeline.
 
 Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored at [grames.vercel.app](https://grames.vercel.app)).
 
@@ -31,7 +31,8 @@ Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored 
 
 - **Unified 2027 Arcade Shell**: Persistent glassmorphic navigation, instant client-side routing (`React Router v7`), quick game switcher, and mobile-first responsive layouts.
 - **Zero-Asset Web Audio Engine (`app/lib/sound.ts`)**: All UI clicks, card flips, Simon harmonies, 2048 merge pitches, and win fanfares are synthesized live via the Web Audio API with a global mute toggle.
-- **Trophy Cabinet (`/stats`)**: LocalStorage persistence tracks personal bests across every game and unlocks 10 arcade achievements with live toast notifications.
+- **Trophy Cabinet (`/stats`)**: LocalStorage persistence tracks personal bests across every game and unlocks 11 arcade achievements with live toast notifications.
+- **Search-Engine Optimized Static Pre-Rendering**: Every route pre-renders full crawlable HTML at build time with unique `<title>`, meta descriptions, canonical links (`https://grames.jogr.tech`), `robots.txt`, `sitemap.xml`, `og-card.png`, and `VideoGame`/`WebSite` JSON-LD structured data.
 - **Reproducible Geographic Data (`scripts/generate-country-paths.mjs`)**: Country silhouettes are projected from Natural Earth (`world-atlas`) TopoJSON into distortion-free Azimuthal Equal-Area SVG paths.
 - **Tested Pure Game Engines**: Core mechanics live in framework-agnostic TypeScript modules under `app/lib/` covered by Vitest unit tests.
 
@@ -39,7 +40,7 @@ Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored 
 
 ## Tech Stack
 
-- **Framework**: React 19 + React Router v7 (SPA mode)
+- **Framework**: React 19 + React Router v7 (Static Pre-Rendering + SPA hydration)
 - **Language**: TypeScript (strict mode)
 - **Styling**: Tailwind CSS v4 + custom 3D flip & neon keyframes
 - **Icons**: Lucide React
@@ -56,12 +57,12 @@ grames/
 ├── app/
 │   ├── components/           # AppShell, GameHeader, ConfettiBurst, FlagImage
 │   ├── data/                 # Game catalog, 100+ flags, 52 country paths, card themes
-│   ├── lib/                  # Pure game engines, Web Audio synth, localStorage stats
-│   ├── routes/               # Home lobby, Trophy Cabinet, and all 7 game routes
+│   ├── lib/                  # Pure game engines, BPS1 patcher, SEO helpers, Web Audio, storage
+│   ├── routes/               # Home lobby, Trophy Cabinet, FRLG+ console, and all 7 mini-games
 │   ├── app.css               # 2027 Neon Arcade design system
 │   ├── root.tsx              # Layout, metadata, HydrateFallback, ErrorBoundary
 │   └── routes.ts             # Route manifest
-├── public/                   # Original GRames branding assets (toplogo.png, icon.png)
+├── public/                   # Branding assets, og-card.png, robots.txt, sitemap.xml, patches/frlgPlus.bps
 ├── scripts/                  # Natural Earth SVG silhouette generator
 ├── tests/                    # Vitest unit tests for game engines & datasets
 ├── CHANGELOG.md              # Dated release history
