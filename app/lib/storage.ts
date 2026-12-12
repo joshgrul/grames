@@ -3,6 +3,8 @@
  */
 
 export type GameId =
+  | "aim"
+  | "sensitivity"
   | "frlg"
   | "memory"
   | "flaggame"
@@ -21,6 +23,27 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
+  {
+    id: "aim_calibrated",
+    title: "Locked & Loaded",
+    description: "Complete a full drill in GRames Aim Trainer.",
+    icon: "🎯",
+    gameId: "aim",
+  },
+  {
+    id: "aim_diamond",
+    title: "Flick Machine",
+    description: "Score 50,000+ points in any GRames Aim Trainer drill.",
+    icon: "🔥",
+    gameId: "aim",
+  },
+  {
+    id: "sens_scientist",
+    title: "Inches Per 360°",
+    description: "Calculate and convert your FPS sensitivity in the Calculator.",
+    icon: "📐",
+    gameId: "sensitivity",
+  },
   {
     id: "kanto_trainer",
     title: "Kanto Trainer",
@@ -115,6 +138,8 @@ export interface PlayerStats {
     game2048BestScore: number;
     game2048MaxTile: number;
     whoGoesFirstSpins: number;
+    aimBestScoreByDrill: Partial<Record<string, number>>;
+    aimBestAccuracy: number;
   };
 }
 
@@ -138,6 +163,8 @@ export function createDefaultStats(): PlayerStats {
       game2048BestScore: 0,
       game2048MaxTile: 0,
       whoGoesFirstSpins: 0,
+      aimBestScoreByDrill: {},
+      aimBestAccuracy: 0,
     },
   };
 }
@@ -237,6 +264,16 @@ export function getBestSummaryForGame(
 ): string | null {
   const { bests } = stats;
   switch (gameId) {
+    case "aim": {
+      const vals = Object.values(bests.aimBestScoreByDrill ?? {}).filter(
+        (v): v is number => typeof v === "number" && v > 0
+      );
+      return vals.length > 0
+        ? `Best: ${Math.max(...vals).toLocaleString()}`
+        : null;
+    }
+    case "sensitivity":
+      return stats.playedGames.includes("sensitivity") ? "Calibrated" : null;
     case "frlg":
       return stats.playedGames.includes("frlg") ? "Console booted" : null;
     case "memory": {

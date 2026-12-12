@@ -132,6 +132,20 @@ class SoundEngine {
     const freq = 220 * Math.pow(1.09, power);
     this.playTone(freq, 0.11, "triangle", 0.11);
   }
+
+  playAimHit(streak = 0): void {
+    const pitch = 740 + Math.min(streak, 18) * 26;
+    this.playTone(pitch, 0.045, "triangle", 0.11);
+    this.playTone(pitch * 1.5, 0.035, "sine", 0.06, 0.01);
+  }
+
+  playAimMiss(): void {
+    this.playTone(170, 0.06, "sawtooth", 0.055);
+  }
+
+  playAimTrackTick(): void {
+    this.playTone(620, 0.028, "sine", 0.038);
+  }
 }
 
 export const sound = new SoundEngine();
