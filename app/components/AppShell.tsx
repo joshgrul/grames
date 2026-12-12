@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import {
   ChevronDown,
+  Crosshair,
   Gamepad2,
+  Ruler,
   Sparkles,
   Trophy,
   Volume2,
@@ -78,6 +80,34 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav className="flex items-center gap-1.5 sm:gap-2">
+            {/* Prominent Aim Trainer Shortcut */}
+            <Link
+              to="/aim"
+              aria-label="GRames Aim Trainer"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition sm:px-3.5 sm:text-sm ${
+                location.pathname === "/aim"
+                  ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/35"
+                  : "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110"
+              }`}
+            >
+              <Crosshair className="h-4 w-4" />
+              <span className="hidden xs:inline sm:inline">Aim Trainer</span>
+            </Link>
+
+            {/* Separate Sensitivity Calculator Shortcut */}
+            <Link
+              to="/sensitivity"
+              aria-label="Inches per 360 Sensitivity Calculator"
+              className={`hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition md:inline-flex md:text-sm ${
+                location.pathname === "/sensitivity"
+                  ? "border-violet-400/50 bg-violet-500/20 text-violet-100"
+                  : "border-white/10 bg-white/5 text-slate-200 hover:border-violet-400/40 hover:bg-white/10"
+              }`}
+            >
+              <Ruler className="h-4 w-4 text-violet-400" />
+              <span>Sens Calc</span>
+            </Link>
+
             {/* Quick Game Switcher */}
             <div className="relative">
               <button
@@ -205,6 +235,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>Built by Joshua Grullon</span>
           </div>
           <div className="flex items-center gap-4">
+            <Link to="/aim" className="hover:text-slate-300 transition">
+              Aim Trainer
+            </Link>
+            <Link to="/sensitivity" className="hover:text-slate-300 transition">
+              Inches/360° Calc
+            </Link>
             <Link to="/stats" className="hover:text-slate-300 transition">
               Trophy Cabinet
             </Link>

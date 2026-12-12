@@ -15,9 +15,9 @@ import "./app.css";
 
 export const meta: Route.MetaFunction = () =>
   buildPageMeta({
-    title: "GRames 2027 — Free Browser Arcade & Pokemon FRLG+ 1.5.1 GBA Console",
+    title: "GRames 2027 — Free Browser Arcade, 3D FPS Aim Trainer & GBA Console",
     description:
-      "Play Pokemon FireRed & LeafGreen+ 1.5.1 on a built-in mGBA handheld console plus 7 modern browser mini-games with Web Audio and trophies on grames.jogr.tech.",
+      "Train your FPS aim in GRames Aim Trainer, convert exact inches/360° mouse sensitivity across 16 games, play Pokemon FRLG+ 1.5.1 in a built-in mGBA console, and enjoy 7 free arcade games on grames.jogr.tech.",
     path: "/",
     jsonLd: buildHomeJsonLd(),
   });

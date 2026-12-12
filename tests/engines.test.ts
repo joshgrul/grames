@@ -6,13 +6,39 @@ import { FLAGS } from "~/data/flags";
 import { GAMES } from "~/data/games";
 import { MEMORY_THEMES } from "~/data/memory-themes";
 import {
+  AIM_DRILLS,
+  getAimRank,
+  getCameraBasis,
+  getFocalLength,
+  projectPoint,
+  raycastTargets,
+  screenPointToRay,
+  spawnTargetForDrill,
+} from "~/lib/aim-engine";
+import {
   FIRERED_V1_0_CRC32,
   FRLG_PLUS_151_CRC32,
+  LEAFGREEN_V1_1_CRC32,
   applyBpsPatch,
   crc32,
+  detectGbaRom,
   formatCrc32,
   inspectBpsPatch,
+  readGbaHeader,
 } from "~/lib/bps-patcher";
+import {
+  FPS_GAMES,
+  R6_DEFAULT_MULTIPLIER,
+  R6_PRO_KIXSTAR_MULTIPLIER,
+  calculateSensitivityMetrics,
+  computeMdv0Scale,
+  convertSensitivity,
+  evaluateAccelMultiplier,
+  nativeFovToVerticalDeg,
+  sensitivityForInches360,
+  verticalToHorizontalDeg,
+} from "~/lib/fps-sensitivity";
+import { extractGbaFromZip } from "~/lib/rom-archive";
 import { createFlagDeck, createFlagRound, getFlagsByRegion } from "~/lib/flag-engine";
 import {
   canMoveBoard,
@@ -182,8 +208,8 @@ describe("Who Goes First picker engine", () => {
 
 describe("Dataset integrity", () => {
   it("has valid unique entries across games, flags, and country silhouettes", () => {
-    expect(GAMES).toHaveLength(8);
-    expect(new Set(GAMES.map((g) => g.id)).size).toBe(8);
+    expect(GAMES).toHaveLength(10);
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(10);
 
     expect(FLAGS.length).toBeGreaterThanOrEqual(100);
     expect(new Set(FLAGS.map((f) => f.code)).size).toBe(FLAGS.length);
@@ -312,5 +338,228 @@ describe("SEO metadata and crawl assets", () => {
 
     expect(fs.existsSync(path.resolve("public/og-card.png"))).toBe(true);
     expect(fs.existsSync(path.resolve("public/site.webmanifest"))).toBe(true);
+  });
+});
+
+describe("FPS Sensitivity & Inches/360° Calculator engine", () => {
+  it("computes exact CS2 physical turn distance, eDPI, and 4:3 Hor+ FOV", () => {
+    const cs2 = calculateSensitivityMetrics({
+      gameId: "cs2",
+      dpi: 800,
+      sensitivity: 1.0,
+      rawInput: true,
+      windowsNotch: 6,
+    });
+    expect(cs2.inchesPer360).toBeCloseTo(20.4545, 3);
+    expect(cs2.cmPer360).toBeCloseTo(51.9545, 2);
+    expect(cs2.edpi).toBe(800);
+    expect(cs2.verticalFovDeg).toBeCloseTo(73.74, 2);
+    expect(cs2.horizontalFovDeg).toBeCloseTo(106.26, 2);
+  });
+
+  it("converts accurately across Valorant, CS2, Overwatch 2, Fortnite, Marvel Rivals, THE FINALS, and R6", () => {
+    const val = calculateSensitivityMetrics({
+      gameId: "valorant",
+      dpi: 800,
+      sensitivity: 0.3,
+      rawInput: true,
+      windowsNotch: 6,
+    });
+    expect(convertSensitivity(val, "cs2").sensitivity).toBeCloseTo(0.9545, 3);
+    expect(convertSensitivity(val, "apex").sensitivity).toBeCloseTo(0.9545, 3);
+    expect(convertSensitivity(val, "overwatch2").sensitivity).toBeCloseTo(3.1818, 3);
+    expect(convertSensitivity(val, "cod").sensitivity).toBeCloseTo(3.1818, 3);
+    expect(convertSensitivity(val, "marvelrivals").sensitivity).toBeCloseTo(1.2, 4);
+    expect(convertSensitivity(val, "thefinals").sensitivity).toBeCloseTo(21.0, 3);
+    expect(convertSensitivity(val, "fortnite").sensitivity).toBeCloseTo(3.78, 2);
+
+    const r6Default = convertSensitivity(val, "r6siege", {
+      targetR6Multiplier: R6_DEFAULT_MULTIPLIER,
+    });
+    const r6Kixstar = convertSensitivity(val, "r6siege", {
+      targetR6Multiplier: R6_PRO_KIXSTAR_MULTIPLIER,
+    });
+    expect(r6Default.inchesPer360).toBeCloseTo(val.inchesPer360, 2);
+    expect(r6Kixstar.inchesPer360).toBeCloseTo(val.inchesPer360, 2);
+    expect(r6Kixstar.sensitivity).toBeGreaterThan(r6Default.sensitivity * 8);
+  });
+
+  it("handles PUBG non-linear exponential sensitivity and exact reverse inches/360° solve", () => {
+    const pubg50 = calculateSensitivityMetrics({
+      gameId: "pubg",
+      dpi: 800,
+      sensitivity: 50,
+      rawInput: true,
+      windowsNotch: 6,
+    });
+    expect(pubg50.inchesPer360).toBeCloseTo(9.0, 3);
+    expect(pubg50.cmPer360).toBeCloseTo(22.86, 2);
+
+    const solved = sensitivityForInches360("pubg", 800, 9.0, { rawInput: true });
+    expect(solved).toBeCloseTo(50, 3);
+  });
+
+  it("applies Windows pointer speed only when Raw Input is OFF, and models 0% MDV & mouse accel", () => {
+    const rawOn = calculateSensitivityMetrics({
+      gameId: "r6siege",
+      dpi: 800,
+      sensitivity: 10,
+      rawInput: true,
+      windowsNotch: 8, // 2.0x ignored
+    });
+    const rawOff = calculateSensitivityMetrics({
+      gameId: "r6siege",
+      dpi: 800,
+      sensitivity: 10,
+      rawInput: false,
+      windowsNotch: 8, // 2.0x applied
+    });
+    expect(rawOn.osMultiplier).toBe(1.0);
+    expect(rawOff.osMultiplier).toBe(2.0);
+    expect(rawOff.inchesPer360).toBeCloseTo(rawOn.inchesPer360 / 2, 4);
+
+    // 0% MDV from CS2 (73.74° vFOV) to Valorant (70.53° vFOV) slows angular speed slightly
+    const cs2Vfov = nativeFovToVerticalDeg(90, "h4_3");
+    const valVfov = nativeFovToVerticalDeg(103, "h16_9");
+    expect(verticalToHorizontalDeg(valVfov, 16 / 9)).toBeCloseTo(103, 3);
+    const mdv = computeMdv0Scale(cs2Vfov, valVfov);
+    expect(mdv).toBeLessThan(1.0);
+    expect(mdv).toBeGreaterThan(0.93);
+
+    // Accel curves: EPP bypassed under Raw Input ON, active when Raw Input OFF
+    const eppCfg = { mode: "windows-epp" as const, linearSlope: 0.035, offsetInPerSec: 4, capMultiplier: 1.85 };
+    expect(evaluateAccelMultiplier(30, eppCfg, true)).toBe(1.0);
+    expect(evaluateAccelMultiplier(30, eppCfg, false)).toBeGreaterThan(1.5);
+    expect(evaluateAccelMultiplier(2, eppCfg, false)).toBeLessThan(0.9);
+
+    const rawAccCfg = { mode: "rawaccel-linear" as const, linearSlope: 0.05, offsetInPerSec: 4, capMultiplier: 1.6 };
+    expect(evaluateAccelMultiplier(3, rawAccCfg, true)).toBe(1.0);
+    expect(evaluateAccelMultiplier(10, rawAccCfg, true)).toBeCloseTo(1.3, 4);
+    expect(evaluateAccelMultiplier(40, rawAccCfg, true)).toBe(1.6);
+    expect(FPS_GAMES.length).toBeGreaterThanOrEqual(16);
+  });
+});
+
+describe("3D Aim Trainer engine", () => {
+  it("projects 3D spheres and performs exact analytical ray-sphere hit detection", () => {
+    const basis = getCameraBasis(0, 0);
+    const focal = getFocalLength(720, 70.53);
+    const target = {
+      id: 1,
+      x: 0,
+      y: 0,
+      z: 16,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      radius: 1.0,
+      hp: 1,
+      maxHp: 1,
+      spawnedAt: 0,
+      expiresAt: null,
+    };
+
+    const proj = projectPoint(target, basis, 1280, 720, focal);
+    expect(proj.visible).toBe(true);
+    expect(proj.sx).toBeCloseTo(640, 2);
+    expect(proj.sy).toBeCloseTo(360, 2);
+
+    const centerRay = screenPointToRay(640, 360, 1280, 720, focal, basis);
+    const hit = raycastTargets(centerRay, [target]);
+    expect(hit?.target.id).toBe(1);
+    expect(hit?.distance).toBeCloseTo(15, 2);
+
+    const missRay = screenPointToRay(100, 100, 1280, 720, focal, basis);
+    expect(raycastTargets(missRay, [target])).toBeNull();
+  });
+
+  it("spawns targets cleanly for all 6 drills and computes rank tiers", () => {
+    expect(AIM_DRILLS).toHaveLength(6);
+    for (const drill of AIM_DRILLS) {
+      const spawned = spawnTargetForDrill(drill.id, [], 1, 1000, {
+        nextIsAnchor: drill.id === "spidershot",
+        rng: () => 0.42,
+      });
+      expect(spawned.z).toBeGreaterThan(10);
+      expect(spawned.radius).toBe(drill.targetRadius);
+    }
+
+    expect(getAimRank("gridshot", 10000).tier).toBe("Bronze");
+    expect(getAimRank("gridshot", 75000).tier).toBe("Diamond");
+    expect(getAimRank("gridshot", 110000).tier).toBe("Radiant");
+  });
+});
+
+function buildStoredZip(fileName: string, content: Uint8Array): Uint8Array {
+  const nameBytes = new TextEncoder().encode(fileName);
+  const crc = crc32(content);
+  const size = content.length;
+
+  const localHeader = new Uint8Array([
+    0x50, 0x4b, 0x03, 0x04,
+    20, 0, // version
+    0, 0, // flags
+    0, 0, // method 0 (stored)
+    0, 0, 0, 0, // mod time/date
+    ...uint32LE(crc),
+    ...uint32LE(size),
+    ...uint32LE(size),
+    nameBytes.length & 0xff, (nameBytes.length >>> 8) & 0xff,
+    0, 0, // extra len
+    ...nameBytes,
+  ]);
+
+  const cdOffset = localHeader.length + content.length;
+  const centralDir = new Uint8Array([
+    0x50, 0x4b, 0x01, 0x02,
+    20, 0, 20, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    ...uint32LE(crc),
+    ...uint32LE(size),
+    ...uint32LE(size),
+    nameBytes.length & 0xff, (nameBytes.length >>> 8) & 0xff,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ...uint32LE(0), // local header offset
+    ...nameBytes,
+  ]);
+
+  const eocd = new Uint8Array([
+    0x50, 0x4b, 0x05, 0x06,
+    0, 0, 0, 0,
+    1, 0, 1, 0,
+    ...uint32LE(centralDir.length),
+    ...uint32LE(cdOffset),
+    0, 0,
+  ]);
+
+  const out = new Uint8Array(localHeader.length + content.length + centralDir.length + eocd.length);
+  out.set(localHeader, 0);
+  out.set(content, localHeader.length);
+  out.set(centralDir, cdOffset);
+  out.set(eocd, cdOffset + centralDir.length);
+  return out;
+}
+
+describe("ZIP ROM extractor & GBA header reader", () => {
+  it("extracts a .gba entry from a ZIP archive and parses GBA header metadata", async () => {
+    const fakeRom = new Uint8Array(256);
+    const title = new TextEncoder().encode("POKEMON LEAF");
+    const code = new TextEncoder().encode("BPGE");
+    fakeRom.set(title, 0xa0);
+    fakeRom.set(code, 0xac);
+
+    const zipBytes = buildStoredZip("MyFavorite.gba", fakeRom);
+    const extracted = await extractGbaFromZip(zipBytes);
+    expect(extracted.fileName).toBe("MyFavorite.gba");
+    expect(extracted.bytes.length).toBe(256);
+
+    const header = readGbaHeader(extracted.bytes);
+    expect(header.title).toBe("POKEMON LEAF");
+    expect(header.gameCode).toBe("BPGE");
+
+    const detected = detectGbaRom(extracted.bytes);
+    expect(detected.header.gameCode).toBe("BPGE");
+    expect(formatCrc32(LEAFGREEN_V1_1_CRC32)).toBe("DAFFECEC");
   });
 });

@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.3.0] — 2026-12-12 (GRames Aim Trainer, Inches/360° FPS Calculator & GBA Auto-Boot)
+
+### Added
+- **GRames Aim Trainer (`/aim`)**: Dedicated 3D first-person perspective aim trainer powered by HTML5 Canvas + analytical ray-sphere hit detection, Raw Input Pointer Lock (`unadjustedMovement: true` with 2D fallback), adjustable DPI & sensitivity matched to 16 FPS game profiles, custom crosshairs, procedural audio feedback, 6 drills (Gridshot Ultimate, Sixshot Precision, Spidershot Flick, Strafe Track, Target Switch, Headshot Reflex), Bronze-to-Radiant ranks, and 2 new Trophy Cabinet achievements.
+- **Standalone Inches/360° Sensitivity Calculator (`/sensitivity`)**: Dedicated FPS sensitivity and physical turn-distance calculator covering 16 popular shooters (VALORANT, CS2, Overwatch 2, Apex Legends, Call of Duty, Fortnite, Rainbow Six Siege with Default `0.02` & Kixstar `0.00223` multipliers, Marvel Rivals, THE FINALS, non-linear exponential PUBG, Quake, TF2, Halo Infinite, Destiny 2, Rust, Battlefield 2042). Includes Windows 1/11–11/11 pointer scaling, Raw Input toggle, Mouse Acceleration velocity curve lab (Off, Windows EPP, RawAccel Linear), 0% Monitor Distance Vertical (MDV) FOV conversion, reverse `in/360°` / `cm/360°` solver, interactive mousepad & pro-range visualizer, and 1-click launch into GRames Aim Trainer.
+- **Direct `.zip` ROM Support & Private Auto-Boot (`/frlg`)**: Added a zero-dependency client-side ZIP extractor (`app/lib/rom-archive.ts`), GBA header reader, direct playback for LeafGreen / FireRed v1.1 / custom `.gba` cartridges alongside automatic `frlgPlus.bps` patching for FireRed v1.0, multi-cartridge local IndexedDB shelf, and an Auto-Boot toggle that launches your locally cached ROM automatically on visit.
+- **Prominent Homepage Top CTAs**: Added a bold top launch button for **GRames Aim Trainer** alongside a separate button for the **Inches/360° Calculator** on `/` and quick header shortcuts in `AppShell`.
+
+---
+
 ## [2.2.0] — 2026-12-12 (Google SEO, Static Pre-Rendering & QA Polish)
 
 ### Added

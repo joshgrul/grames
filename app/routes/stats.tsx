@@ -18,7 +18,7 @@ export function meta() {
   return buildPageMeta({
     title: "Trophy Cabinet & High Scores — GRames 2027",
     description:
-      "Track your GRames 2027 personal bests, session counts, and all 11 unlockable arcade achievements across every game cabinet.",
+      "Track your GRames 2027 personal bests, Aim Trainer records, session counts, and all 14 unlockable arcade achievements across every cabinet.",
     path: "/stats",
     keywords: "GRames stats, browser arcade high scores, game achievements, trophy cabinet",
   });

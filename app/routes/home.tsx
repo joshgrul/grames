@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
   Cpu,
+  Crosshair,
   Dices,
   Flame,
   Gamepad2,
   Leaf,
   Play,
+  Ruler,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -27,12 +29,12 @@ import {
 
 export function meta() {
   return buildPageMeta({
-    title: "GRames 2027 — Free Browser Arcade & Pokemon FRLG+ 1.5.1 GBA Console",
+    title: "GRames 2027 — Free Browser Arcade, 3D FPS Aim Trainer & GBA Console",
     description:
-      "Play Pokemon FireRed & LeafGreen+ 1.5.1 on a built-in mGBA handheld console plus 7 free browser games: Memory Flip, Flag Blitz, Country Silhouette, Simon Pulse, Who Goes First, Reflex Arena, and Neon 2048.",
+      "Train your FPS aim in GRames Aim Trainer, calculate exact inches/360° across 16 shooters, play Pokemon FRLG+ 1.5.1 in a built-in mGBA console, and enjoy 7 free browser arcade games.",
     path: "/",
     keywords:
-      "GRames, GRames 2027, free browser games, web arcade, Pokemon FRLG Plus 1.5.1 emulator, GBA web emulator, Flag Blitz, Country Silhouette quiz, Memory Flip, Simon game, Neon 2048, reaction time test",
+      "GRames, GRames 2027, GRames Aim Trainer, FPS aim trainer online, inches per 360 calculator, cm per 360 sensitivity converter, free browser games, Pokemon FRLG Plus 1.5.1 emulator, Flag Blitz, Reflex Arena, Neon 2048",
     jsonLd: buildHomeJsonLd(),
   });
 }
@@ -77,7 +79,7 @@ export default function Home() {
       <section className="flex flex-col items-center text-center pt-2">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
           <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-          <span>grames.jogr.tech • v2.2 Arcade</span>
+          <span>grames.jogr.tech • v2.3 Arcade + FPS Suite</span>
         </div>
 
         <img
@@ -87,11 +89,54 @@ export default function Home() {
         />
 
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Joshua&apos;s upgraded 2027 browser arcade, featuring a built-in GBA
-          handheld console for{" "}
-          <strong className="text-white">Pokemon FRLG+ 1.5.1</strong> plus seven
-          instant-play originals with live Web Audio and trophies.
+          Joshua&apos;s 2027 browser arcade featuring the new{" "}
+          <strong className="text-cyan-200">GRames Aim Trainer</strong>, a
+          standalone{" "}
+          <strong className="text-violet-200">
+            Inches/360° Sensitivity Calculator
+          </strong>
+          , a built-in GBA handheld console, and seven instant-play originals.
         </p>
+
+        {/* BIG TOP CTA: GRames Aim Trainer + Separate Inches/360° Calculator */}
+        <div className="mt-6 flex w-full max-w-2xl flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <Link
+            to="/aim"
+            onClick={() => sound.playClick()}
+            className="group relative inline-flex flex-1 items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 px-7 py-4 text-left text-slate-950 shadow-[0_18px_50px_-10px_rgba(6,182,212,0.65)] transition hover:scale-[1.02] hover:brightness-110"
+          >
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950/15">
+              <Crosshair className="h-6 w-6 text-slate-950" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-display text-lg font-black tracking-tight sm:text-xl">
+                Launch GRames Aim Trainer
+              </div>
+              <div className="text-xs font-bold text-slate-900/80">
+                3D Pointer Lock • Custom DPI &amp; Sens • 6 Drills
+              </div>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+          </Link>
+
+          <Link
+            to="/sensitivity"
+            onClick={() => sound.playClick()}
+            className="group inline-flex items-center justify-center gap-2.5 rounded-2xl border border-violet-400/45 bg-violet-500/15 px-5 py-4 text-left text-white shadow-lg shadow-violet-500/15 transition hover:scale-[1.02] hover:border-violet-300/70 hover:bg-violet-500/25"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/35 bg-violet-500/20">
+              <Ruler className="h-5 w-5 text-violet-200" />
+            </div>
+            <div>
+              <div className="font-display text-sm font-bold text-white sm:text-base">
+                Inches/360° Calc
+              </div>
+              <div className="text-[11px] font-medium text-violet-200/85">
+                16 FPS Games • DPI • Accel
+              </div>
+            </div>
+          </Link>
+        </div>
 
         {/* Quick Stats & Actions */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -278,7 +323,8 @@ export default function Home() {
               Arcade Floor
             </h2>
             <p className="text-xs text-slate-400 sm:text-sm">
-              Seven built-in web games — pick a cabinet or filter by genre.
+              {arcadeGames.length} playable games &amp; FPS tools — pick a
+              cabinet or filter by genre.
             </p>
           </div>
 

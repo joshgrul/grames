@@ -4,6 +4,8 @@ export default {
   ssr: false,
   prerender: [
     "/",
+    "/aim",
+    "/sensitivity",
     "/frlg",
     "/stats",
     "/memory",

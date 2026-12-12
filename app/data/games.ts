@@ -2,6 +2,7 @@ import type { GameId } from "~/lib/storage";
 
 export type GameCategory =
   | "All"
+  | "FPS"
   | "Emulator"
   | "Memory"
   | "Geography"
@@ -25,6 +26,36 @@ export interface GameMeta {
 }
 
 export const GAMES: GameMeta[] = [
+  {
+    id: "aim",
+    path: "/aim",
+    title: "GRames Aim Trainer",
+    tagline: "3D FPS aim range with DPI, sens & raw input",
+    description:
+      "Train FPS flicking, micro-adjustments, tracking, and target switching in a 3D Pointer Lock arena calibrated to your exact DPI, game sensitivity, FOV, and custom crosshair.",
+    category: "FPS",
+    badge: "Featured",
+    emoji: "🎯",
+    gradient: "from-cyan-500/35 via-sky-600/25 to-blue-700/25",
+    accent: "text-cyan-200 border-cyan-400/45 bg-cyan-500/15",
+    controls: "Mouse Pointer Lock • ESC • R",
+    modes: ["Gridshot", "Sixshot", "Spidershot", "Strafe Track", "Switch"],
+  },
+  {
+    id: "sensitivity",
+    path: "/sensitivity",
+    title: "Inches/360° Calculator",
+    tagline: "16-game FPS sens converter, accel & FOV lab",
+    description:
+      "Compute exact inches/360° and cm/360° across Valorant, CS2, Overwatch 2, Apex, CoD, Fortnite, R6 Siege, Marvel Rivals, THE FINALS, and PUBG with Raw Input, Windows speed, and 0% MDV.",
+    category: "FPS",
+    badge: "New 2027",
+    emoji: "📐",
+    gradient: "from-violet-600/35 via-cyan-600/20 to-indigo-600/25",
+    accent: "text-violet-200 border-violet-400/45 bg-violet-500/15",
+    controls: "16 FPS Engines • 0% MDV",
+    modes: ["in/360°", "Game Converter", "Accel Curve", "Mousepad Fit"],
+  },
   {
     id: "frlg",
     path: "/frlg",
@@ -149,6 +180,7 @@ export const GAMES: GameMeta[] = [
 
 export const CATEGORIES: GameCategory[] = [
   "All",
+  "FPS",
   "Emulator",
   "Memory",
   "Geography",
