@@ -20,10 +20,27 @@
       #game {
         width: 100%;
         height: 100%;
+        position: relative;
+      }
+      #lcd-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 25;
+        display: none;
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.24) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.2) 1px, transparent 1px);
+        background-size: 3px 3px;
+        box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.45);
+      }
+      #lcd-overlay.active {
+        display: block;
       }
       #boot-status {
         position: fixed;
         inset: 0;
+        z-index: 30;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -37,9 +54,9 @@
         width: 34px;
         height: 34px;
         border-radius: 999px;
-        border: 3px solid rgba(244, 63, 94, 0.25);
-        border-top-color: #f43f5e;
-        border-right-color: #10b981;
+        border: 3px solid rgba(56, 189, 248, 0.25);
+        border-top-color: #22d3ee;
+        border-right-color: #a855f7;
         animation: spin 0.8s linear infinite;
       }
       @keyframes spin {
@@ -52,30 +69,553 @@
   <body>
     <div id="boot-status">
       <div class="spinner"></div>
-      <div id="boot-text" style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #cbd5e1;">
+      <div
+        id="boot-text"
+        style="
+          font-size: 13px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #cbd5e1;
+        "
+      >
         Initializing mGBA Core...
       </div>
     </div>
     <div id="game"></div>
+    <div id="lcd-overlay" aria-hidden="true"></div>
 
     <script>
-      let booted = false;
+      // Prevent EmulatorJS screen wake-lock requests from surfacing unhandled console errors in strict/headless iframes
+      if (navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+        const origWakeLock = navigator.wakeLock.request.bind(navigator.wakeLock);
+        navigator.wakeLock.request = function () {
+          return origWakeLock.apply(navigator.wakeLock, arguments).catch(function () {
+            return { released: true, release: function () { return Promise.resolve(); } };
+          });
+        };
+      }
 
-      function bootRom(romBuffer, gameName) {
+      const DB_NAME = "grames_emulator_states_v1";
+      const STORE_NAME = "states";
+
+      let booted = false;
+      let started = false;
+      let readyForAutoSave = false;
+      let isPaused = false;
+      let isRewinding = false;
+      let currentGameId = null;
+      let currentSpeed = 1;
+      let autoSaveEnabled = false;
+      let lastSavedFrame = -1;
+      let lastSaveTimestamp = 0;
+      let idbHandle = null;
+      let autoSaveInterval = null;
+      let pendingInitialState = null;
+      let pendingConfig = {
+        speed: 1,
+        shader: "disabled",
+        lcdOverlay: false,
+        volume: 0.7,
+        muted: false,
+        cheats: [],
+      };
+
+      function postToParent(payload, transfer) {
+        try {
+          window.parent.postMessage(payload, window.location.origin, transfer);
+        } catch (err) {
+          // Ignore if parent detached
+        }
+      }
+
+      function openStateDb() {
+        return new Promise((resolve, reject) => {
+          if (idbHandle) {
+            resolve(idbHandle);
+            return;
+          }
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB unavailable"));
+            return;
+          }
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function () {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
+              store.createIndex("by_game", "gameId", { unique: false });
+            }
+          };
+          req.onsuccess = function () {
+            idbHandle = req.result;
+            resolve(idbHandle);
+          };
+          req.onerror = function () {
+            reject(req.error || new Error("IDB error"));
+          };
+        });
+      }
+
+      function getEmulator() {
+        return window.EJS_emulator || null;
+      }
+
+      function getGameManager() {
+        const emu = getEmulator();
+        return emu && emu.gameManager ? emu.gameManager : null;
+      }
+
+      function getCurrentFrame() {
+        try {
+          const gm = getGameManager();
+          if (gm && typeof gm.getFrameNum === "function") {
+            return gm.getFrameNum();
+          }
+        } catch (_) {}
+        return -1;
+      }
+
+      function setLcdOverlay(enabled) {
+        const el = document.getElementById("lcd-overlay");
+        if (el) {
+          el.classList.toggle("active", Boolean(enabled));
+        }
+      }
+
+      function applySpeed(speed) {
+        currentSpeed = speed;
+        const emu = getEmulator();
+        const gm = getGameManager();
+        if (!emu || !gm) return;
+
+        try {
+          // Reset both modifiers first
+          if (typeof gm.toggleFastForward === "function") gm.toggleFastForward(0);
+          if (typeof gm.toggleSlowMotion === "function") gm.toggleSlowMotion(0);
+          emu.isFastForward = false;
+          emu.isSlowMotion = false;
+
+          let mode = "normal";
+          if (speed === 0) {
+            mode = "fast-forward";
+            if (typeof gm.setFastForwardRatio === "function") gm.setFastForwardRatio(0);
+            emu.isFastForward = true;
+            setTimeout(() => {
+              if (currentSpeed === 0 && typeof gm.toggleFastForward === "function") {
+                gm.toggleFastForward(1);
+              }
+            }, 15);
+          } else if (speed > 1.01) {
+            mode = "fast-forward";
+            const ratio = Math.min(8, Math.max(1.1, Number(speed)));
+            if (typeof gm.setFastForwardRatio === "function") gm.setFastForwardRatio(ratio);
+            emu.isFastForward = true;
+            setTimeout(() => {
+              if (currentSpeed > 1.01 && typeof gm.toggleFastForward === "function") {
+                gm.toggleFastForward(1);
+              }
+            }, 15);
+          } else if (speed < 0.99) {
+            mode = "slow-motion";
+            const clamped = Math.max(0.2, Math.min(0.95, Number(speed)));
+            const divisor = Math.round((1 / clamped) * 100) / 100;
+            if (typeof gm.setSlowMotionRatio === "function") gm.setSlowMotionRatio(divisor);
+            emu.isSlowMotion = true;
+            setTimeout(() => {
+              if (currentSpeed < 0.99 && typeof gm.toggleSlowMotion === "function") {
+                gm.toggleSlowMotion(1);
+              }
+            }, 15);
+          }
+
+          postToParent({ type: "grames-speed-changed", speed: currentSpeed, mode });
+        } catch (err) {
+          postToParent({
+            type: "grames-error",
+            message: "Could not adjust speed: " + (err && err.message ? err.message : String(err)),
+          });
+        }
+      }
+
+      function applyRewind(active) {
+        const gm = getGameManager();
+        const emu = getEmulator();
+        if (!gm || !emu) return;
+        isRewinding = Boolean(active);
+        try {
+          emu.rewindEnabled = true;
+          if (gm.functions && typeof gm.functions.toggleRewind === "function") {
+            gm.functions.toggleRewind(isRewinding ? 1 : 0);
+          } else if (typeof gm.simulateInput === "function") {
+            gm.simulateInput(0, 28, isRewinding ? 1 : 0);
+          }
+          postToParent({ type: "grames-rewind-changed", active: isRewinding });
+        } catch (_) {}
+      }
+
+      function applyPaused(paused) {
+        const emu = getEmulator();
+        const gm = getGameManager();
+        if (!emu || !gm) return;
+        isPaused = Boolean(paused);
+        try {
+          if (isPaused) {
+            if (typeof emu.pause === "function") {
+              emu.pause(true);
+            } else if (typeof gm.toggleMainLoop === "function") {
+              gm.toggleMainLoop(0);
+            }
+            if (autoSaveEnabled && currentGameId) {
+              captureAndPersistState("auto", { force: true });
+            }
+          } else {
+            if (typeof emu.play === "function") {
+              emu.play(true);
+            } else if (typeof gm.toggleMainLoop === "function") {
+              gm.toggleMainLoop(1);
+            }
+          }
+          postToParent({ type: "grames-pause-changed", paused: isPaused });
+        } catch (_) {}
+      }
+
+      function applyVolume(volume, muted) {
+        const emu = getEmulator();
+        if (!emu) return;
+        try {
+          const target = muted ? 0 : Math.max(0, Math.min(1, Number(volume)));
+          if (typeof emu.setVolume === "function") {
+            emu.setVolume(target);
+          }
+        } catch (_) {}
+      }
+
+      function applyShader(shaderName, lcdOverlay) {
+        if (typeof lcdOverlay === "boolean") {
+          setLcdOverlay(lcdOverlay);
+        }
+        const emu = getEmulator();
+        if (!emu || !shaderName) return;
+        try {
+          if (typeof emu.enableShader === "function") {
+            emu.enableShader(shaderName);
+          }
+        } catch (_) {}
+      }
+
+      function applyCheats(cheats) {
+        const gm = getGameManager();
+        if (!gm || !Array.isArray(cheats)) return;
+        try {
+          if (typeof gm.resetCheat === "function") {
+            gm.resetCheat();
+          }
+          cheats.forEach((entry, idx) => {
+            if (entry && entry.code && typeof gm.setCheat === "function") {
+              gm.setCheat(idx, Boolean(entry.enabled), String(entry.code));
+            }
+          });
+          postToParent({
+            type: "grames-cheats-applied",
+            activeCount: cheats.filter((c) => c && c.enabled && c.code).length,
+          });
+        } catch (err) {
+          postToParent({
+            type: "grames-error",
+            message: "Cheat error: " + (err && err.message ? err.message : String(err)),
+          });
+        }
+      }
+
+      function writeStateToIdbSyncStart(gameId, slot, stateBytes, speedVal) {
+        if (!idbHandle || !gameId || !stateBytes || stateBytes.byteLength === 0) {
+          return null;
+        }
+        const savedAt = Date.now();
+        const record = {
+          key: gameId + "::" + slot,
+          gameId: gameId,
+          slot: slot,
+          state: stateBytes,
+          savedAt: savedAt,
+          byteLength: stateBytes.byteLength,
+          speedAtSave: speedVal,
+        };
+        try {
+          const tx = idbHandle.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(record);
+          return { tx, savedAt, byteLength: stateBytes.byteLength };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function captureAndPersistState(slot, opts) {
+        const options = opts || {};
+        const gm = getGameManager();
+        if (!started || !gm || typeof gm.getState !== "function") {
+          if (options.requestId) {
+            postToParent({
+              type: "grames-state-saved",
+              slot: slot,
+              ok: false,
+              requestId: options.requestId,
+            });
+          }
+          return false;
+        }
+        if (slot === "auto" && !readyForAutoSave && !options.force) {
+          return false;
+        }
+        if (isRewinding && !options.force) {
+          return false;
+        }
+
+        const frame = getCurrentFrame();
+        if (
+          slot === "auto" &&
+          !options.force &&
+          frame >= 0 &&
+          frame === lastSavedFrame
+        ) {
+          return false;
+        }
+
+        let rawState;
+        try {
+          rawState = gm.getState();
+        } catch (_) {
+          rawState = null;
+        }
+
+        if (!rawState || rawState.byteLength < 64) {
+          if (options.requestId) {
+            postToParent({
+              type: "grames-state-saved",
+              slot: slot,
+              ok: false,
+              requestId: options.requestId,
+            });
+          }
+          return false;
+        }
+
+        // Always copy out of Emscripten WASM heap immediately
+        const stateCopy = new Uint8Array(rawState.byteLength);
+        stateCopy.set(rawState);
+
+        if (slot === "auto") {
+          lastSavedFrame = frame;
+          lastSaveTimestamp = Date.now();
+        }
+
+        const writeOp = currentGameId
+          ? writeStateToIdbSyncStart(currentGameId, slot, stateCopy, currentSpeed)
+          : null;
+
+        const notifySuccess = (savedAt) => {
+          if (options.returnBytes) {
+            const outBuf = stateCopy.slice().buffer;
+            postToParent(
+              {
+                type: "grames-state-saved",
+                ok: true,
+                slot: slot,
+                gameId: currentGameId,
+                savedAt: savedAt,
+                byteLength: stateCopy.byteLength,
+                requestId: options.requestId,
+                bytes: outBuf,
+              },
+              [outBuf]
+            );
+          } else {
+            postToParent({
+              type: "grames-state-saved",
+              ok: true,
+              slot: slot,
+              gameId: currentGameId,
+              savedAt: savedAt,
+              byteLength: stateCopy.byteLength,
+              requestId: options.requestId,
+            });
+          }
+        };
+
+        if (writeOp && writeOp.tx) {
+          writeOp.tx.oncomplete = function () {
+            notifySuccess(writeOp.savedAt);
+          };
+          writeOp.tx.onerror = function () {
+            notifySuccess(writeOp.savedAt);
+          };
+        } else if (currentGameId) {
+          openStateDb()
+            .then(() => {
+              const retry = writeStateToIdbSyncStart(
+                currentGameId,
+                slot,
+                stateCopy,
+                currentSpeed
+              );
+              notifySuccess(retry ? retry.savedAt : Date.now());
+            })
+            .catch(() => notifySuccess(Date.now()));
+        } else {
+          notifySuccess(Date.now());
+        }
+
+        return true;
+      }
+
+      function loadStateBytes(bytes, slot) {
+        const gm = getGameManager();
+        if (!started || !gm || typeof gm.loadState !== "function") {
+          return false;
+        }
+        try {
+          const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+          if (arr.byteLength < 64) return false;
+          gm.loadState(arr);
+          lastSavedFrame = -1;
+          postToParent({
+            type: "grames-state-loaded",
+            slot: slot,
+            ok: true,
+            byteLength: arr.byteLength,
+          });
+          return true;
+        } catch (err) {
+          postToParent({
+            type: "grames-state-loaded",
+            slot: slot,
+            ok: false,
+            message: err && err.message ? err.message : String(err),
+          });
+          return false;
+        }
+      }
+
+      function loadStateFromSlot(slot, providedBuffer) {
+        if (providedBuffer) {
+          loadStateBytes(new Uint8Array(providedBuffer), slot);
+          return;
+        }
+        if (!currentGameId) return;
+        openStateDb()
+          .then((db) => {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const req = tx
+              .objectStore(STORE_NAME)
+              .get(currentGameId + "::" + slot);
+            req.onsuccess = function () {
+              const rec = req.result;
+              if (rec && rec.state) {
+                loadStateBytes(rec.state, slot);
+              } else {
+                postToParent({
+                  type: "grames-state-loaded",
+                  slot: slot,
+                  ok: false,
+                  message: "No save state found in slot " + slot,
+                });
+              }
+            };
+          })
+          .catch(() => {});
+      }
+
+      function captureScreenshot() {
+        try {
+          const gm = getGameManager();
+          if (gm && typeof gm.screenshot === "function") {
+            const bytes = gm.screenshot();
+            if (bytes && bytes.byteLength > 0) {
+              const blob = new Blob([bytes], { type: "image/png" });
+              const reader = new FileReader();
+              reader.onload = () => {
+                postToParent({
+                  type: "grames-screenshot-data",
+                  dataUrl: reader.result,
+                });
+              };
+              reader.readAsDataURL(blob);
+              return;
+            }
+          }
+          const canvas = document.querySelector("#game canvas");
+          if (canvas && typeof canvas.toDataURL === "function") {
+            postToParent({
+              type: "grames-screenshot-data",
+              dataUrl: canvas.toDataURL("image/png"),
+            });
+          }
+        } catch (_) {}
+      }
+
+      function exportSram() {
+        try {
+          const gm = getGameManager();
+          if (!gm || typeof gm.getSaveFile !== "function") return;
+          const bytes = gm.getSaveFile();
+          if (bytes && bytes.byteLength > 0) {
+            const copy = new Uint8Array(bytes.byteLength);
+            copy.set(bytes);
+            const buf = copy.buffer;
+            postToParent({ type: "grames-sram-data", bytes: buf }, [buf]);
+          } else {
+            postToParent({
+              type: "grames-error",
+              message: "This cartridge has no in-game SRAM battery save yet.",
+            });
+          }
+        } catch (_) {}
+      }
+
+      function bootRom(payload) {
         if (booted) return;
         booted = true;
 
-        const blob = new Blob([romBuffer], { type: "application/octet-stream" });
+        currentGameId = payload.gameId || null;
+        autoSaveEnabled = Boolean(currentGameId && payload.autoSaveEnabled !== false);
+        pendingInitialState = payload.initialState
+          ? new Uint8Array(payload.initialState)
+          : null;
+        pendingConfig = {
+          speed: typeof payload.initialSpeed === "number" ? payload.initialSpeed : 1,
+          shader: payload.initialShader || "disabled",
+          lcdOverlay: Boolean(payload.lcdOverlay),
+          volume: typeof payload.initialVolume === "number" ? payload.initialVolume : 0.7,
+          muted: Boolean(payload.initialMuted),
+          cheats: Array.isArray(payload.initialCheats) ? payload.initialCheats : [],
+        };
+
+        setLcdOverlay(pendingConfig.lcdOverlay);
+
+        // Pre-open IndexedDB handle early so pagehide/visibilitychange saves start synchronously
+        if (currentGameId) {
+          openStateDb().catch(() => {});
+        }
+
+        const blob = new Blob([payload.buffer], { type: "application/octet-stream" });
         const romUrl = URL.createObjectURL(blob);
 
         window.EJS_player = "#game";
         window.EJS_core = "gba";
-        window.EJS_gameName = gameName || "Pokemon-FRLG-Plus-1.5.1";
+        window.EJS_gameName = payload.name || "Pokemon-FRLG-Plus-1.5.1";
         window.EJS_gameUrl = romUrl;
         window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-        window.EJS_color = "#f43f5e";
+        window.EJS_color = payload.accentColor || "#f43f5e";
         window.EJS_startOnLoaded = true;
+        window.EJS_volume = pendingConfig.muted ? 0 : pendingConfig.volume;
         window.EJS_AdUrl = "";
+        window.EJS_defaultOptions = {
+          rewindEnabled: "enabled",
+          rewindGranularity: "1",
+          "ff-ratio": "2.0",
+          "sm-ratio": "2.0",
+          shader: pendingConfig.shader || "disabled",
+        };
         window.EJS_Buttons = {
           playPause: true,
           restart: true,
@@ -95,10 +635,55 @@
           screenshot: true,
           cacheManager: false,
         };
+
         window.EJS_onGameStart = function () {
+          started = true;
           const el = document.getElementById("boot-status");
           if (el) el.style.display = "none";
-          window.parent.postMessage({ type: "grames-gba-started" }, window.location.origin);
+
+          // Restore saved state shortly after core finishes its first frame
+          const finalizeInit = () => {
+            if (pendingConfig.speed !== 1) {
+              applySpeed(pendingConfig.speed);
+            }
+            if (pendingConfig.shader && pendingConfig.shader !== "disabled") {
+              applyShader(pendingConfig.shader, pendingConfig.lcdOverlay);
+            }
+            applyVolume(pendingConfig.volume, pendingConfig.muted);
+            if (pendingConfig.cheats.length > 0) {
+              applyCheats(pendingConfig.cheats);
+            }
+            // Wait a moment before allowing auto-save to overwrite previous progress
+            setTimeout(() => {
+              readyForAutoSave = true;
+            }, 1200);
+          };
+
+          if (pendingInitialState && pendingInitialState.byteLength >= 64) {
+            const stateToRestore = pendingInitialState;
+            pendingInitialState = null;
+            setTimeout(() => {
+              const restored = loadStateBytes(stateToRestore, "auto");
+              postToParent({
+                type: "grames-gba-started",
+                restoredAutoSave: restored,
+              });
+              finalizeInit();
+            }, 220);
+          } else {
+            postToParent({
+              type: "grames-gba-started",
+              restoredAutoSave: false,
+            });
+            finalizeInit();
+          }
+
+          if (autoSaveInterval) clearInterval(autoSaveInterval);
+          autoSaveInterval = setInterval(() => {
+            if (autoSaveEnabled && currentGameId && !isPaused && !isRewinding) {
+              captureAndPersistState("auto", { force: false });
+            }
+          }, 8000);
         };
 
         const script = document.createElement("script");
@@ -110,14 +695,99 @@
         document.body.appendChild(script);
       }
 
-      window.addEventListener("message", function (event) {
-        if (event.origin !== window.location.origin) return;
-        if (event.data && event.data.type === "grames-load-rom" && event.data.buffer) {
-          bootRom(event.data.buffer, event.data.name);
+      // Auto-save hooks directly inside the same-origin iframe (zero postMessage hop delay)
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden" && autoSaveEnabled && currentGameId) {
+          captureAndPersistState("auto", { force: true });
         }
       });
 
-      window.parent.postMessage({ type: "grames-gba-ready" }, window.location.origin);
+      window.addEventListener("pagehide", function () {
+        if (autoSaveEnabled && currentGameId) {
+          captureAndPersistState("auto", { force: true });
+        }
+      });
+
+      window.addEventListener("blur", function () {
+        if (
+          autoSaveEnabled &&
+          currentGameId &&
+          Date.now() - lastSaveTimestamp > 2500
+        ) {
+          captureAndPersistState("auto", { force: false });
+        }
+      });
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data;
+        if (!data || typeof data !== "object") return;
+
+        switch (data.type) {
+          case "grames-load-rom":
+            if (data.buffer) bootRom(data);
+            break;
+          case "grames-set-speed":
+            applySpeed(Number(data.speed));
+            break;
+          case "grames-set-rewind":
+            applyRewind(Boolean(data.active));
+            break;
+          case "grames-set-paused":
+            applyPaused(Boolean(data.paused));
+            break;
+          case "grames-restart": {
+            const gm = getGameManager();
+            if (gm && typeof gm.restart === "function") {
+              applyRewind(false);
+              if (isPaused) applyPaused(false);
+              gm.restart();
+              lastSavedFrame = -1;
+              postToParent({ type: "grames-restarted" });
+            }
+            break;
+          }
+          case "grames-set-volume":
+            applyVolume(data.volume, data.muted);
+            break;
+          case "grames-set-shader":
+            applyShader(data.shader, data.lcdOverlay);
+            break;
+          case "grames-set-cheats":
+            applyCheats(data.cheats);
+            break;
+          case "grames-set-autosave":
+            autoSaveEnabled = Boolean(data.enabled && currentGameId);
+            break;
+          case "grames-save-state":
+            captureAndPersistState(data.slot || "auto", {
+              force: true,
+              requestId: data.requestId,
+              returnBytes: Boolean(data.returnBytes),
+            });
+            break;
+          case "grames-load-state":
+            loadStateFromSlot(data.slot || "auto", data.bytes);
+            break;
+          case "grames-screenshot":
+            captureScreenshot();
+            break;
+          case "grames-export-sram":
+            exportSram();
+            break;
+          default:
+            break;
+        }
+      });
+
+      window.__gramesSaveAutoNow = function () {
+        if (autoSaveEnabled && currentGameId) {
+          return captureAndPersistState("auto", { force: true });
+        }
+        return false;
+      };
+
+      postToParent({ type: "grames-gba-ready" });
     </script>
   </body>
 </html>
