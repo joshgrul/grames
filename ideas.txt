@@ -1,19 +1,27 @@
-Grames Ideas:
+Grames Ideas (Original College Roadmap — All Shipped in v2.0!):
 
-Memory the card game:
--Generate a grid of pairs based on a given number
--When two cards are clicked, compare the values, if correct, award points and keep cards flipped if correct
--If incorrect, reflip cards and do not award points
--When all pairs have been matched, winstate
+[x] Memory the card game (/memory):
+    - Generate a grid of pairs based on difficulty (Easy 3x2, Normal 5x2, Hard 4x4, Expert 6x4)
+    - Compare flipped pairs, award combo streaks & star ratings, smooth 3D card flips
+    - 4 themed icon packs + local best scores
 
-Flag guess game:
--4 boxes with the name inside
--at the top "what flag is this: "
+[x] Flag guess game (/flaggame):
+    - 4 guaranteed-unique country boxes + crisp SVG flags
+    - Blitz (timed + 3 lives), Zen practice, and 15-flag Speedrun + region filters
 
-Guess this country:
--shape of the country, without the name
+[x] Guess this country (/country):
+    - Shape of the country without the name (52 accurate Natural Earth SVG silhouettes)
+    - Progressive Continent / Capital / Fact hints + 4-choice or Pro Type autocomplete
 
+[x] Simon (/simon):
+    - Neon synth pads with real Web Audio API harmonics
+    - Classic, Turbo, and Mirror (reverse) modes + keyboard controls
 
-Simon:
+[x] Who goes first (number of players)(colors) (/whogoesfirst):
+    - 2-8 players with customizable names and neon colors
+    - Spotlight winner pick, full turn-order generator, and interactive Orb Touch Pad
 
-Who goes first (number of players)(colors):
+2027 Bonus Cabinets Shipped in v2.0:
+[x] Reflex Arena (/reflex) — 5-round millisecond reaction test & 30s Target Grid sprint
+[x] Neon 2048 (/2048) — Sliding-tile strategy puzzle with Undo & Endless mode
+[x] Trophy Cabinet (/stats) — Personal bests & 10 unlockable arcade achievements

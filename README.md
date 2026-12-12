@@ -1,87 +1,104 @@
-# Welcome to React Router!
+# GRames 2027
 
-A modern, production-ready template for building full-stack React applications using React Router.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-grames.vercel.app-7c3aed?style=for-the-badge&logo=vercel)](https://grames.vercel.app)
+[![React 19](https://img.shields.io/badge/React-19-3b82f6?style=for-the-badge&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-2563eb?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06b6d4?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
+[![CI](https://github.com/joshgrul/grames/actions/workflows/ci.yml/badge.svg)](https://github.com/joshgrul/grames/actions/workflows/ci.yml)
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.0)** transforms it into a complete, instant-play modern browser arcade featuring **7 polished games**, a zero-asset Web Audio synthesizer, local high-score persistence, unlockable achievements, and an automated test & CI pipeline.
 
-## Features
-
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
-
-```bash
-npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+Play it live at **[grames.vercel.app](https://grames.vercel.app)**.
 
 ---
 
-Built with ❤️ using React Router.
+## Arcade Lineup
+
+| Game | Category | Status in v2.0 | Highlights |
+| --- | --- | --- | --- |
+| **Memory Flip** (`/memory`) | Memory | Upgraded | 4 grid difficulties (Easy to Expert), 4 themed card packs, combo streaks, star ratings, and speed timers |
+| **Flag Blitz** (`/flaggame`) | Geography | Upgraded | 100+ crisp SVG flags, region filters, Blitz (3 lives + speed bonus), Zen practice, 15-flag Speedrun, keys `1–4` |
+| **Country Silhouette** (`/country`) | Geography | Built from `ideas.txt` | 52 real Natural Earth SVG outlines, progressive hints (continent, capital, clue), 4-choice & Pro Type autocomplete |
+| **Simon Pulse** (`/simon`) | Memory | Built from `ideas.txt` | Web Audio API harmonic synth pads, Classic / Turbo / Mirror (reverse!) modes, keyboard & mouse/touch controls |
+| **Who Goes First** (`/whogoesfirst`) | Party | Built from `ideas.txt` | 2–8 customizable colored players, spotlight winner spin, full turn-order generator, and interactive Orb Touch Pad |
+| **Reflex Arena** (`/reflex`) | Speed | New in 2027 | 5-round millisecond reaction test with false-start detection & splits + 30-second neon Target Grid sprint |
+| **Neon 2048** (`/2048`) | Strategy | New in 2027 | Arrow/WASD + touch-swipe sliding tiles, harmonic merge audio, 1-step Undo, Endless mode past 2048 |
+
+---
+
+## Platform Features
+
+- **Unified 2027 Arcade Shell**: Persistent glassmorphic navigation, instant client-side routing (`React Router v7`), quick game switcher, and mobile-first responsive layouts.
+- **Zero-Asset Web Audio Engine (`app/lib/sound.ts`)**: All UI clicks, card flips, Simon harmonies, 2048 merge pitches, and win fanfares are synthesized live via the Web Audio API with a global mute toggle.
+- **Trophy Cabinet (`/stats`)**: LocalStorage persistence tracks personal bests across every game and unlocks 10 arcade achievements with live toast notifications.
+- **Reproducible Geographic Data (`scripts/generate-country-paths.mjs`)**: Country silhouettes are projected from Natural Earth (`world-atlas`) TopoJSON into distortion-free Azimuthal Equal-Area SVG paths.
+- **Tested Pure Game Engines**: Core mechanics live in framework-agnostic TypeScript modules under `app/lib/` covered by Vitest unit tests.
+
+---
+
+## Tech Stack
+
+- **Framework**: React 19 + React Router v7 (SPA mode)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS v4 + custom 3D flip & neon keyframes
+- **Icons**: Lucide React
+- **Testing**: Vitest
+- **CI / Deployment**: GitHub Actions + Vercel
+
+---
+
+## Project Structure
+
+```text
+grames/
+├── .github/                  # CI workflow, issue & PR templates
+├── app/
+│   ├── components/           # AppShell, GameHeader, ConfettiBurst, FlagImage
+│   ├── data/                 # Game catalog, 100+ flags, 52 country paths, card themes
+│   ├── lib/                  # Pure game engines, Web Audio synth, localStorage stats
+│   ├── routes/               # Home lobby, Trophy Cabinet, and all 7 game routes
+│   ├── app.css               # 2027 Neon Arcade design system
+│   ├── root.tsx              # Layout, metadata, HydrateFallback, ErrorBoundary
+│   └── routes.ts             # Route manifest
+├── public/                   # Original GRames branding assets (toplogo.png, icon.png)
+├── scripts/                  # Natural Earth SVG silhouette generator
+├── tests/                    # Vitest unit tests for game engines & datasets
+├── CHANGELOG.md              # Dated release history
+└── ideas.txt                 # Original college brainstorming notes (now checked off!)
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20+
+- npm 10+
+
+### Local Development
+
+```bash
+git clone https://github.com/joshgrul/grames.git
+cd grames
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite + React Router dev server with HMR |
+| `npm run typecheck` | Generate React Router route types and run `tsc` |
+| `npm test` | Run Vitest unit test suite |
+| `npm run build` | Build production SPA bundle for deployment |
+| `npm run generate:countries` | Regenerate `app/data/countries.ts` from `world-atlas` |
+
+---
+
+## License
+
+MIT © Joshua Grullon — see [LICENSE](./LICENSE).

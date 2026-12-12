@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to **GRames** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+---
+
+## [2.0.0] — 2026-12-12 (The 2027 Arcade Overhaul)
+
+### Added
+- **Country Silhouette (`/country`)**: Implemented from `ideas.txt` with 52 geographically accurate Natural Earth SVG country outlines, progressive hints (Continent, Capital, Clue), 10-Round Challenge & Endless modes, and 4-Choice or Pro Type autocomplete input.
+- **Simon Pulse (`/simon`)**: Implemented from `ideas.txt` with 4 glowing neon pads, live Web Audio harmonic tones, Classic / Turbo / Mirror (reverse!) modes, and keyboard shortcuts (`Q/W/A/S`, `1–4`, Arrow keys).
+- **Who Goes First (`/whogoesfirst`)**: Implemented from `ideas.txt` with customizable 2–8 player rosters, neon color customization, spotlight spin winner selection, full turn-order shuffle, and an interactive Orb Touch Pad.
+- **Reflex Arena (`/reflex`)**: Brand-new 2027 game featuring a 5-round millisecond Lightning Reflex timer (with false-start detection & split chart) plus a 30-second neon Target Grid sprint.
+- **Neon 2048 (`/2048`)**: Brand-new 2027 sliding-tile puzzle with Arrow/WASD & mobile swipe support, 1-step Undo, Endless mode past 2048, and pitch-scaled merge audio.
+- **Trophy Cabinet (`/stats`) & Achievements**: LocalStorage-backed high scores across all 7 games plus 10 unlockable achievements with toast notifications.
+- **Web Audio Synth Engine (`app/lib/sound.ts`)**: Zero-dependency procedural arcade sound effects with persistent mute toggle.
+- **HTML5 Canvas Confetti (`app/components/ConfettiBurst.tsx`)**: Smooth 60fps particle celebration replacing the legacy stretched GIF overlay.
+- **Engineering & CI Foundation**: Added pure testable engine modules under `app/lib/`, Vitest unit test suite (`tests/engines.test.ts`), GitHub Actions CI workflow (`.github/workflows/ci.yml`), `CONTRIBUTING.md`, `LICENSE`, and issue/PR templates.
+
+### Changed
+- **Complete 2027 UI Redesign**: Replaced legacy CSS and `window.location.href` navigation with a unified glassmorphic neon-arcade shell (`AppShell`), category-filtered lobby, quick game switcher, proper `<Link>` client routing, and `HydrateFallback`.
+- **Memory Flip (`/memory`)**: Rebuilt with immutable state, 4 icon themes, combo streak tracking, move timer, 1–3 star ratings, and personal best persistence.
+- **Flag Blitz (`/flaggame`)**: Rebuilt with crisp SVG flags (`flagcdn` + emoji fallback), region filters, Blitz (3 lives + time bonus), Zen practice, 15-flag Speedrun, and keyboard shortcuts (`1–4`).
+- **Removed unused legacy dependencies**: Cleaned up `react-timer-hook` and `react-twemoji` in favor of native timers and crisp SVG flags.
+
+### Fixed
+- Fixed Memory Flip bug where clicking an already-flipped card could match it with itself.
+- Fixed Memory Flip difficulty label showing `"Hard"` for `"Expert"` (12 pairs).
+- Fixed Flag Game distractor generator that could occasionally produce duplicate answer buttons.
+- Fixed uncleaned `setTimeout` timers on unmount and eliminated the Remix/React Router `HydrateFallback` console warning.
+
+---
+
+## [1.0.0] — 2025-04-30 (Original College Release)
+
+### Added
+- Initial React Router v7 + Tailwind CSS v4 deployment on Vercel (`grames.vercel.app`).
+- Original **Memory Flip** card game with 4 difficulty options and Twemoji icons.
+- Original **Guess the Flag** multiple-choice game with countdown bar.
+- Custom GRames branding (`toplogo.png`, `icon.png`, `favicon.ico`) and `ideas.txt` roadmap.
