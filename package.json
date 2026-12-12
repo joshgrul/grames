@@ -6,29 +6,36 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc"
+    "typecheck": "react-router typegen && tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:countries": "node scripts/generate-country-paths.mjs"
   },
   "dependencies": {
     "@react-router/node": "^7.5.0",
     "@react-router/serve": "^7.5.0",
     "isbot": "^5.1.17",
+    "lucide-react": "^1.91.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router": "^7.5.0",
-    "react-timer-hook": "^4.0.5",
-    "react-twemoji": "^0.6.0"
+    "react-router": "^7.5.0"
   },
   "devDependencies": {
     "@react-router/dev": "^7.5.0",
     "@tailwindcss/vite": "^4.0.0",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^20",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
-    "@types/react-twemoji": "^0.4.3",
+    "@types/topojson-client": "^3.1.5",
+    "d3-geo": "^3.1.2",
     "react-router-devtools": "^1.1.0",
     "tailwindcss": "^4.0.0",
+    "topojson-client": "^3.1.0",
     "typescript": "^5.7.2",
     "vite": "^5.4.11",
-    "vite-tsconfig-paths": "^5.1.4"
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.7",
+    "world-atlas": "^2.0.2"
   }
 }

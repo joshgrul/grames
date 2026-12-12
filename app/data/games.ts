@@ -1,0 +1,141 @@
+import type { GameId } from "~/lib/storage";
+
+export type GameCategory =
+  | "All"
+  | "Memory"
+  | "Geography"
+  | "Speed"
+  | "Strategy"
+  | "Party";
+
+export interface GameMeta {
+  id: GameId;
+  path: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: Exclude<GameCategory, "All">;
+  badge: "Upgraded" | "From Ideas" | "New 2027";
+  emoji: string;
+  gradient: string;
+  accent: string;
+  controls: string;
+  modes: string[];
+}
+
+export const GAMES: GameMeta[] = [
+  {
+    id: "memory",
+    path: "/memory",
+    title: "Memory Flip",
+    tagline: "3D card matching with combos & themes",
+    description:
+      "The original Grames classic rebuilt with 4 difficulty grids, 4 icon packs, combo streaks, star ratings, and speed timers.",
+    category: "Memory",
+    badge: "Upgraded",
+    emoji: "🧠",
+    gradient: "from-violet-600/30 via-indigo-600/20 to-fuchsia-600/20",
+    accent: "text-violet-300 border-violet-500/40 bg-violet-500/15",
+    controls: "Click / Tap",
+    modes: ["Easy 3×2", "Normal 5×2", "Hard 4×4", "Expert 6×4"],
+  },
+  {
+    id: "flaggame",
+    path: "/flaggame",
+    title: "Flag Blitz",
+    tagline: "High-speed world flag identification",
+    description:
+      "Rebuilt from the ground up with 100+ crisp SVG flags, region filters, Blitz lives, Zen practice, and a 15-flag Speedrun.",
+    category: "Geography",
+    badge: "Upgraded",
+    emoji: "🏁",
+    gradient: "from-sky-600/30 via-blue-600/20 to-cyan-600/20",
+    accent: "text-sky-300 border-sky-500/40 bg-sky-500/15",
+    controls: "Click or Keys 1-4",
+    modes: ["Blitz", "Zen", "Speedrun 15"],
+  },
+  {
+    id: "country",
+    path: "/country",
+    title: "Country Silhouette",
+    tagline: "Guess the nation from its real outline",
+    description:
+      "Straight from the original ideas.txt! Identify 50+ real geographic silhouettes with progressive continent, capital, and fact hints.",
+    category: "Geography",
+    badge: "From Ideas",
+    emoji: "🗺️",
+    gradient: "from-emerald-600/30 via-teal-600/20 to-cyan-600/20",
+    accent: "text-emerald-300 border-emerald-500/40 bg-emerald-500/15",
+    controls: "Choice or Type-to-Guess",
+    modes: ["10-Round Challenge", "Endless", "Pro Type Mode"],
+  },
+  {
+    id: "simon",
+    path: "/simon",
+    title: "Simon Pulse",
+    tagline: "Neon synth pattern & audio memory",
+    description:
+      "Brought to life from ideas.txt with synthesized Web Audio harmonies, Turbo acceleration, and mind-bending Mirror mode.",
+    category: "Memory",
+    badge: "From Ideas",
+    emoji: "🎵",
+    gradient: "from-fuchsia-600/30 via-purple-600/20 to-pink-600/20",
+    accent: "text-fuchsia-300 border-fuchsia-500/40 bg-fuchsia-500/15",
+    controls: "Click or Q / W / A / S",
+    modes: ["Classic", "Turbo", "Mirror"],
+  },
+  {
+    id: "whogoesfirst",
+    path: "/whogoesfirst",
+    title: "Who Goes First",
+    tagline: "Multi-touch & neon roster turn picker",
+    description:
+      "Settle board game night instantly. Drop fingers on the Touch Pad or spin the colorful Roster Wheel to pick a winner or full turn order.",
+    category: "Party",
+    badge: "From Ideas",
+    emoji: "🎲",
+    gradient: "from-amber-500/30 via-orange-600/20 to-rose-600/20",
+    accent: "text-amber-300 border-amber-500/40 bg-amber-500/15",
+    controls: "Multi-Touch / Click / Keys 1-8",
+    modes: ["Touch Pad", "Roster Wheel", "Full Order"],
+  },
+  {
+    id: "reflex",
+    path: "/reflex",
+    title: "Reflex Arena",
+    tagline: "Millisecond reaction test & target sprint",
+    description:
+      "Measure your true reaction latency in 5-round Lightning mode or test raw aim speed in a 30-second neon Target Grid sprint.",
+    category: "Speed",
+    badge: "New 2027",
+    emoji: "⚡",
+    gradient: "from-cyan-500/30 via-blue-600/20 to-indigo-600/20",
+    accent: "text-cyan-300 border-cyan-500/40 bg-cyan-500/15",
+    controls: "Click / Spacebar",
+    modes: ["Lightning Reflex", "30s Grid Rush"],
+  },
+  {
+    id: "2048",
+    path: "/2048",
+    title: "Neon 2048",
+    tagline: "Tactile sliding tiles with undo & endless",
+    description:
+      "A sleek 2027 take on the sliding-tile strategy classic with swipe & keyboard controls, harmonic merge audio, undo, and endless play.",
+    category: "Strategy",
+    badge: "New 2027",
+    emoji: "💎",
+    gradient: "from-indigo-600/30 via-violet-600/20 to-blue-600/20",
+    accent: "text-indigo-300 border-indigo-500/40 bg-indigo-500/15",
+    controls: "Arrows / WASD / Swipe",
+    modes: ["Classic 2048", "Endless Mode"],
+  },
+];
+
+export const CATEGORIES: GameCategory[] = [
+  "All",
+  "Memory",
+  "Geography",
+  "Speed",
+  "Strategy",
+  "Party",
+];

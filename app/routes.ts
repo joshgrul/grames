@@ -1,4 +1,13 @@
 import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
-export default [index("routes/home.tsx"),route("memory","routes/memory/memory.tsx"),route("flaggame","routes/flaggame/flaggame.tsx")] satisfies RouteConfig;
-
+export default [
+  index("routes/home.tsx"),
+  route("stats", "routes/stats.tsx"),
+  route("memory", "routes/memory/memory.tsx"),
+  route("flaggame", "routes/flaggame/flaggame.tsx"),
+  route("country", "routes/country/country.tsx"),
+  route("simon", "routes/simon/simon.tsx"),
+  route("whogoesfirst", "routes/whogoesfirst/whogoesfirst.tsx"),
+  route("reflex", "routes/reflex/reflex.tsx"),
+  route("2048", "routes/game2048/game2048.tsx"),
+] satisfies RouteConfig;
