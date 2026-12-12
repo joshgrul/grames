@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 import { COUNTRY_SILHOUETTES } from "~/data/countries";
 import { FLAGS } from "~/data/flags";
 import { GAMES } from "~/data/games";
+import { HOMEBREW_ROMS } from "~/data/homebrew-roms";
 import { MEMORY_THEMES } from "~/data/memory-themes";
+import {
+  formatRelativeTime,
+  normalizeCheatCode,
+  resolveEmulatorSpeedMode,
+} from "~/lib/emulator-state-vault";
 import {
   AIM_DRILLS,
   getAimRank,
@@ -208,8 +214,8 @@ describe("Who Goes First picker engine", () => {
 
 describe("Dataset integrity", () => {
   it("has valid unique entries across games, flags, and country silhouettes", () => {
-    expect(GAMES).toHaveLength(10);
-    expect(new Set(GAMES.map((g) => g.id)).size).toBe(10);
+    expect(GAMES).toHaveLength(11);
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(11);
 
     expect(FLAGS.length).toBeGreaterThanOrEqual(100);
     expect(new Set(FLAGS.map((f) => f.code)).size).toBe(FLAGS.length);
@@ -561,5 +567,63 @@ describe("ZIP ROM extractor & GBA header reader", () => {
     const detected = detectGbaRom(extracted.bytes);
     expect(detected.header.gameCode).toBe("BPGE");
     expect(formatCrc32(LEAFGREEN_V1_1_CRC32)).toBe("DAFFECEC");
+  });
+});
+
+describe("Bundled Open-Source GBA Homebrew ROMs & Mod Engine", () => {
+  it("bundles all 10 open-source ZIP ROMs with valid GBA cartridge headers and license notice", async () => {
+    expect(HOMEBREW_ROMS).toHaveLength(10);
+    expect(new Set(HOMEBREW_ROMS.map((r) => r.id)).size).toBe(10);
+    expect(fs.existsSync(path.resolve("public/roms/LICENSES.md"))).toBe(true);
+
+    for (const entry of HOMEBREW_ROMS) {
+      const fullPath = path.resolve("public", entry.romPath.replace(/^\//, ""));
+      expect(fs.existsSync(fullPath)).toBe(true);
+      const zipBytes = new Uint8Array(fs.readFileSync(fullPath));
+      const extracted = await extractGbaFromZip(zipBytes);
+      expect(extracted.fileName.toLowerCase().endsWith(".gba")).toBe(true);
+      expect(extracted.bytes.byteLength).toBeGreaterThan(1024);
+      // GBA fixed header check byte at 0xB2 must equal 0x96
+      expect(extracted.bytes[0xb2]).toBe(0x96);
+    }
+  });
+
+  it("maps slow-motion, normal, fast-forward, and uncapped emulator speed modes accurately", () => {
+    expect(resolveEmulatorSpeedMode(0.25)).toEqual({
+      mode: "slow-motion",
+      ratio: 4,
+      label: "0.25×",
+    });
+    expect(resolveEmulatorSpeedMode(0.5)).toEqual({
+      mode: "slow-motion",
+      ratio: 2,
+      label: "0.5×",
+    });
+    expect(resolveEmulatorSpeedMode(1)).toEqual({
+      mode: "normal",
+      ratio: 1,
+      label: "1×",
+    });
+    expect(resolveEmulatorSpeedMode(3)).toEqual({
+      mode: "fast-forward",
+      ratio: 3,
+      label: "3×",
+    });
+    expect(resolveEmulatorSpeedMode(0)).toEqual({
+      mode: "fast-forward",
+      ratio: 0,
+      label: "MAX",
+    });
+  });
+
+  it("normalizes multi-line GameShark/CodeBreaker cheat strings and formats save times", () => {
+    expect(normalizeCheatCode("  82025840  0044 \n 82025842 0001  ")).toBe(
+      "82025840 0044+82025842 0001"
+    );
+    expect(normalizeCheatCode("   ")).toBe("");
+    expect(formatRelativeTime(1000, 5000)).toBe("just now");
+    expect(formatRelativeTime(1000, 45000)).toBe("44s ago");
+    expect(formatRelativeTime(0, 180000)).toBe("3m ago");
+    expect(formatRelativeTime(0, 7200000)).toBe("2h ago");
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import {
   ChevronDown,
+  Cpu,
   Crosshair,
   Gamepad2,
   Ruler,
@@ -106,6 +107,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Ruler className="h-4 w-4 text-violet-400" />
               <span>Sens Calc</span>
+            </Link>
+
+            {/* Separate Instant GBA Homebrew Arcade Shortcut */}
+            <Link
+              to="/homebrew"
+              aria-label="GBA Homebrew Arcade"
+              className={`hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:inline-flex lg:text-sm ${
+                location.pathname === "/homebrew"
+                  ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-100"
+                  : "border-white/10 bg-white/5 text-slate-200 hover:border-emerald-400/40 hover:bg-white/10"
+              }`}
+            >
+              <Cpu className="h-4 w-4 text-emerald-400" />
+              <span>GBA Arcade</span>
             </Link>
 
             {/* Quick Game Switcher */}
@@ -234,12 +249,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>•</span>
             <span>Built by Joshua Grullon</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/aim" className="hover:text-slate-300 transition">
               Aim Trainer
             </Link>
             <Link to="/sensitivity" className="hover:text-slate-300 transition">
               Inches/360° Calc
+            </Link>
+            <Link to="/homebrew" className="hover:text-slate-300 transition">
+              GBA Homebrew
             </Link>
             <Link to="/stats" className="hover:text-slate-300 transition">
               Trophy Cabinet

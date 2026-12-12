@@ -420,7 +420,7 @@ export default function FrlgConsoleRoute() {
                   ref={iframeRef}
                   src="/emulator-frame.html"
                   title="GRames GBA Emulator"
-                  allow="autoplay; fullscreen; gamepad"
+                  allow="autoplay; fullscreen; gamepad; screen-wake-lock"
                   className="h-full w-full border-0"
                 />
               ) : (

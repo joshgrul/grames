@@ -15,6 +15,8 @@ import {
   Trophy,
 } from "lucide-react";
 import { CATEGORIES, GAMES, type GameCategory } from "~/data/games";
+import { HOMEBREW_ROMS } from "~/data/homebrew-roms";
+import { listAllSavedStateSummaries } from "~/lib/emulator-state-vault";
 import { loadStoredCartridge } from "~/lib/rom-vault";
 import { buildHomeJsonLd, buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
@@ -31,10 +33,10 @@ export function meta() {
   return buildPageMeta({
     title: "GRames 2027 — Free Browser Arcade, 3D FPS Aim Trainer & GBA Console",
     description:
-      "Train your FPS aim in GRames Aim Trainer, calculate exact inches/360° across 16 shooters, play Pokemon FRLG+ 1.5.1 in a built-in mGBA console, and enjoy 7 free browser arcade games.",
+      "Train your FPS aim in GRames Aim Trainer, calculate exact inches/360° across 16 shooters, play 10 built-in open-source GBA games with speed mods and auto-save states, launch Pokemon FRLG+ 1.5.1, and enjoy 7 arcade games.",
     path: "/",
     keywords:
-      "GRames, GRames 2027, GRames Aim Trainer, FPS aim trainer online, inches per 360 calculator, cm per 360 sensitivity converter, free browser games, Pokemon FRLG Plus 1.5.1 emulator, Flag Blitz, Reflex Arena, Neon 2048",
+      "GRames, GRames 2027, GRames Aim Trainer, FPS aim trainer online, inches per 360 calculator, open source GBA ROMs online, GBA emulator fast forward slow motion, Pokemon FRLG Plus 1.5.1 emulator, Flag Blitz, Reflex Arena, Neon 2048",
     jsonLd: buildHomeJsonLd(),
   });
 }
@@ -51,12 +53,19 @@ export default function Home() {
   const [category, setCategory] = useState<GameCategory>("All");
   const [stats, setStats] = useState<PlayerStats>(() => createDefaultStats());
   const [cachedCartName, setCachedCartName] = useState<string | null>(null);
+  const [homebrewSavedCount, setHomebrewSavedCount] = useState<number>(0);
 
   useEffect(() => {
     setStats(loadStats());
     const unsub = subscribeStats(() => setStats(loadStats()));
     loadStoredCartridge().then((cart) => {
       if (cart) setCachedCartName(cart.name);
+    });
+    listAllSavedStateSummaries().then((rows) => {
+      const uniqueGames = new Set(
+        rows.filter((r) => r.slot === "auto").map((r) => r.gameId)
+      );
+      setHomebrewSavedCount(uniqueGames.size);
     });
     return unsub;
   }, []);
@@ -79,7 +88,7 @@ export default function Home() {
       <section className="flex flex-col items-center text-center pt-2">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
           <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-          <span>grames.jogr.tech • v2.3 Arcade + FPS Suite</span>
+          <span>grames.jogr.tech • v2.4 Arcade + FPS + Instant GBA</span>
         </div>
 
         <img
@@ -89,13 +98,16 @@ export default function Home() {
         />
 
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Joshua&apos;s 2027 browser arcade featuring the new{" "}
+          Joshua&apos;s 2027 browser arcade featuring the{" "}
           <strong className="text-cyan-200">GRames Aim Trainer</strong>, a
           standalone{" "}
           <strong className="text-violet-200">
             Inches/360° Sensitivity Calculator
           </strong>
-          , a built-in GBA handheld console, and seven instant-play originals.
+          , a 10-ROM{" "}
+          <strong className="text-emerald-200">GBA Homebrew Arcade</strong> with
+          speed mods &amp; auto-save, a separate FRLG+ launcher, and seven
+          arcade originals.
         </p>
 
         {/* BIG TOP CTA: GRames Aim Trainer + Separate Inches/360° Calculator */}
@@ -311,6 +323,81 @@ export default function Home() {
                 </div>
               </div>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SEPARATE INSTANT-PLAY GBA HOMEBREW ARCADE BANNER */}
+      <section className="relative overflow-hidden rounded-[2rem] border border-cyan-400/35 bg-gradient-to-r from-[#0b1b2b]/95 via-[#0f162b]/95 to-[#16132d]/95 p-6 shadow-[0_20px_60px_-18px_rgba(34,211,238,0.28)] sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-cyan-500/20 blur-3xl"
+        />
+        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-3 lg:max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/45 bg-cyan-500/15 px-3 py-1 text-[11px] font-bold tracking-wide text-cyan-200 uppercase">
+                <Cpu className="h-3.5 w-3.5 text-cyan-300" />
+                No ROM Upload Needed
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+                {homebrewSavedCount > 0
+                  ? `${homebrewSavedCount} Auto-Saved Game${homebrewSavedCount > 1 ? "s" : ""} Ready`
+                  : `${HOMEBREW_ROMS.length} Built-In Open-Source ROMs`}
+              </span>
+            </div>
+
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              GBA Homebrew Arcade{" "}
+              <span className="bg-gradient-to-r from-cyan-300 to-emerald-300 bg-clip-text text-transparent">
+                Instant Play
+              </span>
+            </h2>
+
+            <p className="text-sm leading-relaxed text-slate-300">
+              Jump straight into 10 pre-loaded open-source GBA games including{" "}
+              <strong className="text-white">Butano Fighter</strong>,{" "}
+              <strong className="text-white">Varooom 3D</strong>,{" "}
+              <strong className="text-white">Skyland</strong>,{" "}
+              <strong className="text-white">Blind Jump</strong>, and{" "}
+              <strong className="text-white">uCity Advance</strong>. Speed up to
+              8×, slow down, rewind in real time, add shaders or cheats, and
+              resume automatically when you return.
+            </p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {HOMEBREW_ROMS.slice(0, 6).map((rom) => (
+                <span
+                  key={rom.id}
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] font-medium text-slate-200"
+                >
+                  <span>{rom.emoji}</span>
+                  <span>{rom.title}</span>
+                </span>
+              ))}
+              <span className="inline-flex items-center rounded-lg border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200">
+                +{HOMEBREW_ROMS.length - 6} more
+              </span>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 flex-col items-stretch gap-2.5 sm:flex-row lg:flex-col">
+            <Link
+              to="/homebrew"
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 px-6 py-3.5 text-sm font-black text-slate-950 shadow-xl shadow-cyan-500/25 transition hover:scale-[1.02] hover:brightness-110"
+            >
+              <Play className="h-4 w-4 fill-slate-950" />
+              <span>
+                {homebrewSavedCount > 0
+                  ? "Resume GBA Homebrew"
+                  : "Play 10 GBA Games Now"}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <div className="text-center text-[11px] text-slate-400">
+              Separate from FRLG+ • Auto-Saves on Leave
+            </div>
           </div>
         </div>
       </section>

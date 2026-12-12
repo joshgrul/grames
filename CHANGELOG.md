@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.4.0] — 2026-12-12 (Instant-Play GBA Homebrew Arcade, Emulator Speed/Mods & Auto-Save States)
+
+### Added
+- **Standalone GBA Homebrew Arcade (`/homebrew`)**: Completely separate from the `/frlg` FireRed & LeafGreen+ launcher, shipping **10 verified original open-source GBA homebrew cartridges** (`public/roms/*.zip` with full attributions in `public/roms/LICENSES.md`) ready for instant 1-click browser play with zero manual ROM uploads: *Butano Fighter*, *Varooom 3D*, *Skyland*, *Blind Jump*, *The Hat Chooses the Wizard*, *The Purple Night*, *uCity Advance*, *Attack on Voxelburg*, *MeteoRain*, and *GRIMLIGHT: The Hollow Bell*.
+- **Full Emulator Speed, Rewind & Mod Controls**: Upgraded `public/emulator-frame.html` with a live bidirectional control bridge supporting slow motion (`0.25×`, `0.5×`), normal (`1×`), fast-forward (`1.5×`, `2×`, `3×`, `4×`, `MAX`, plus custom `0.25×–8×` slider and `[` / `]` / `\` hotkeys), real-time hold-to-rewind (`Backspace` or button), pause/resume, reset, volume/mute, PNG screenshots, 7 WebGL CRT/Smooth shaders + GBA LCD pixel-grid overlay, and a per-game GameShark / Action Replay / CodeBreaker cheat mod manager.
+- **Automatic Leave & Return Save States (`app/lib/emulator-state-vault.ts`)**: Shared same-origin IndexedDB state persistence (`grames_emulator_states_v1`) that automatically captures your exact frame every 8 seconds, on tab hide (`visibilitychange`), page unload (`pagehide`), pause, React route navigation away, and before cartridge hot-swaps — then automatically restores your last played game and exact save state when you return. Includes 3 manual quick-save slots per cartridge plus `.state` import/export and `.sav` SRAM export.
+- **Vitest ROM Integrity & Mod Engine Suite**: Added automated tests verifying all 10 bundled `.zip` ROMs extract cleanly to valid GBA `0x96` cartridges alongside speed-mode mapping, cheat normalization, and save-state formatting checks.
+
+---
+
 ## [2.3.0] — 2026-12-12 (GRames Aim Trainer, Inches/360° FPS Calculator & GBA Auto-Boot)
 
 ### Added

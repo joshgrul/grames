@@ -5,6 +5,7 @@
 export type GameId =
   | "aim"
   | "sensitivity"
+  | "homebrew"
   | "frlg"
   | "memory"
   | "flaggame"
@@ -43,6 +44,13 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: "Calculate and convert your FPS sensitivity in the Calculator.",
     icon: "📐",
     gameId: "sensitivity",
+  },
+  {
+    id: "homebrew_collector",
+    title: "Instant Cartridge",
+    description: "Boot one of the 10 built-in open-source GBA games in the Homebrew Arcade.",
+    icon: "🕹️",
+    gameId: "homebrew",
   },
   {
     id: "kanto_trainer",
@@ -246,6 +254,9 @@ export function recordGamePlay(
 
   updater?.(stats);
 
+  if (gameId === "homebrew") {
+    unlockAchievement(stats, "homebrew_collector");
+  }
   if (gameId === "frlg") {
     unlockAchievement(stats, "kanto_trainer");
   }
@@ -274,6 +285,8 @@ export function getBestSummaryForGame(
     }
     case "sensitivity":
       return stats.playedGames.includes("sensitivity") ? "Calibrated" : null;
+    case "homebrew":
+      return stats.playedGames.includes("homebrew") ? "10 ROMs ready" : null;
     case "frlg":
       return stats.playedGames.includes("frlg") ? "Console booted" : null;
     case "memory": {

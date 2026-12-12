@@ -57,6 +57,21 @@ export const GAMES: GameMeta[] = [
     modes: ["in/360°", "Game Converter", "Accel Curve", "Mousepad Fit"],
   },
   {
+    id: "homebrew",
+    path: "/homebrew",
+    title: "GBA Homebrew Arcade",
+    tagline: "10 built-in open-source GBA games + speed & save mods",
+    description:
+      "Play 10 bundled open-source Game Boy Advance games immediately with zero uploads. Speed up to 8×, slow motion, real-time rewind, CRT shaders, cheat mods, and auto-resume save states.",
+    category: "Emulator",
+    badge: "New 2027",
+    emoji: "🕹️",
+    gradient: "from-cyan-500/35 via-teal-600/20 to-violet-600/25",
+    accent: "text-cyan-200 border-cyan-400/45 bg-cyan-500/15",
+    controls: "Zero Upload • Speed & Rewind • Auto-Save",
+    modes: ["10 Built-In ROMs", "0.25×–8× Speed", "Rewind", "Auto-Save"],
+  },
+  {
     id: "frlg",
     path: "/frlg",
     title: "FRLG+ 1.5.1 Handheld",

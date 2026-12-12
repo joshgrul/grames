@@ -17,7 +17,7 @@ export const meta: Route.MetaFunction = () =>
   buildPageMeta({
     title: "GRames 2027 — Free Browser Arcade, 3D FPS Aim Trainer & GBA Console",
     description:
-      "Train your FPS aim in GRames Aim Trainer, convert exact inches/360° mouse sensitivity across 16 games, play Pokemon FRLG+ 1.5.1 in a built-in mGBA console, and enjoy 7 free arcade games on grames.jogr.tech.",
+      "Train your FPS aim in GRames Aim Trainer, convert exact inches/360° mouse sensitivity across 16 games, play 10 instant open-source GBA homebrew ROMs with speed/rewind mods and auto-save states, launch Pokemon FRLG+ 1.5.1, and enjoy 7 arcade games on grames.jogr.tech.",
     path: "/",
     jsonLd: buildHomeJsonLd(),
   });
