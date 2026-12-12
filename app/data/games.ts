@@ -2,6 +2,7 @@ import type { GameId } from "~/lib/storage";
 
 export type GameCategory =
   | "All"
+  | "Emulator"
   | "Memory"
   | "Geography"
   | "Speed"
@@ -15,7 +16,7 @@ export interface GameMeta {
   tagline: string;
   description: string;
   category: Exclude<GameCategory, "All">;
-  badge: "Upgraded" | "From Ideas" | "New 2027";
+  badge: "Featured" | "Upgraded" | "From Ideas" | "New 2027";
   emoji: string;
   gradient: string;
   accent: string;
@@ -24,6 +25,21 @@ export interface GameMeta {
 }
 
 export const GAMES: GameMeta[] = [
+  {
+    id: "frlg",
+    path: "/frlg",
+    title: "FRLG+ 1.5.1 Handheld",
+    tagline: "Built-in mGBA console + auto BPS patcher",
+    description:
+      "Play Pokemon FireRed & LeafGreen+ v1.5.1 right in your browser with local save states, SRAM battery saves, fast-forward, and gamepad support.",
+    category: "Emulator",
+    badge: "Featured",
+    emoji: "🔥",
+    gradient: "from-rose-600/35 via-orange-600/20 to-emerald-600/25",
+    accent: "text-rose-200 border-rose-500/40 bg-rose-500/15",
+    controls: "Arrows / Z / X / Gamepad",
+    modes: ["mGBA Core", "Auto BPS Patch", "Save States"],
+  },
   {
     id: "memory",
     path: "/memory",
@@ -133,6 +149,7 @@ export const GAMES: GameMeta[] = [
 
 export const CATEGORIES: GameCategory[] = [
   "All",
+  "Emulator",
   "Memory",
   "Geography",
   "Speed",

@@ -3,6 +3,7 @@
  */
 
 export type GameId =
+  | "frlg"
   | "memory"
   | "flaggame"
   | "country"
@@ -20,6 +21,13 @@ export interface AchievementDef {
 }
 
 export const ACHIEVEMENTS: AchievementDef[] = [
+  {
+    id: "kanto_trainer",
+    title: "Kanto Trainer",
+    description: "Boot up a cartridge on the FRLG+ 1.5.1 handheld console.",
+    icon: "🔥",
+    gameId: "frlg",
+  },
   {
     id: "first_game",
     title: "Quarter Inserted",
@@ -211,6 +219,9 @@ export function recordGamePlay(
 
   updater?.(stats);
 
+  if (gameId === "frlg") {
+    unlockAchievement(stats, "kanto_trainer");
+  }
   unlockAchievement(stats, "first_game");
   if (stats.playedGames.length >= 4) {
     unlockAchievement(stats, "arcade_explorer");
@@ -226,6 +237,8 @@ export function getBestSummaryForGame(
 ): string | null {
   const { bests } = stats;
   switch (gameId) {
+    case "frlg":
+      return stats.playedGames.includes("frlg") ? "Console booted" : null;
     case "memory": {
       const vals = Object.values(bests.memoryBestMoves).filter(
         (v): v is number => typeof v === "number"

@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.1.0] — 2026-12-12 (Custom Domain & FRLG+ 1.5.1 Handheld Console)
+
+### Added
+- **Featured FRLG+ 1.5.1 Handheld Console (`/frlg`)**: Front-and-center GBA emulator powered by EmulatorJS (`mGBA` WebAssembly core) inside a custom 2027 handheld console bezel with fullscreen, save states, SRAM battery saves, fast-forward, and USB/Bluetooth controller support.
+- **Built-In Beat BPS1 Patcher (`app/lib/bps-patcher.ts`)**: Pure TypeScript client-side BPS1 patcher with full CRC32 verification bundled with Deokishisu's official `frlgPlus.bps` v1.5.1 patch. Dropping a clean FireRed USA v1.0 backup (`DD88761C`) automatically patches and boots FRLG+ 1.5.1 (`964763C0`).
+- **IndexedDB Cartridge Vault (`app/lib/rom-vault.ts`)**: Caches the user's patched cartridge privately in-browser for 1-click resume and `.gba` export.
+- **Custom Domain (`grames.jogr.tech`)**: Connected `grames.jogr.tech` via Vercel + GoDaddy DNS with automatic SSL.
+
+---
+
 ## [2.0.0] — 2026-12-12 (The 2027 Arcade Overhaul)
 
 ### Added

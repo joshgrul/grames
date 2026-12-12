@@ -1,21 +1,22 @@
 # GRames 2027
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-grames.vercel.app-7c3aed?style=for-the-badge&logo=vercel)](https://grames.vercel.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-grames.jogr.tech-7c3aed?style=for-the-badge&logo=vercel)](https://grames.jogr.tech)
 [![React 19](https://img.shields.io/badge/React-19-3b82f6?style=for-the-badge&logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-2563eb?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06b6d4?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
 [![CI](https://github.com/joshgrul/grames/actions/workflows/ci.yml/badge.svg)](https://github.com/joshgrul/grames/actions/workflows/ci.yml)
 
-**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.0)** transforms it into a complete, instant-play modern browser arcade featuring **7 polished games**, a zero-asset Web Audio synthesizer, local high-score persistence, unlockable achievements, and an automated test & CI pipeline.
+**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.1)** transforms it into a complete, instant-play modern browser arcade featuring a **front-and-center GBA handheld console for Pokemon FireRed & LeafGreen+ 1.5.1**, **7 polished original mini-games**, a zero-asset Web Audio synthesizer, local high-score persistence, unlockable achievements, and an automated test & CI pipeline.
 
-Play it live at **[grames.vercel.app](https://grames.vercel.app)**.
+Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored at [grames.vercel.app](https://grames.vercel.app)).
 
 ---
 
 ## Arcade Lineup
 
-| Game | Category | Status in v2.0 | Highlights |
+| Game | Category | Status | Highlights |
 | --- | --- | --- | --- |
+| **FRLG+ 1.5.1 Handheld** (`/frlg`) | Emulator | Featured | Built-in mGBA WebAssembly console with automatic client-side `frlgPlus.bps` patching, IndexedDB cartridge cache, save states, fast-forward & gamepad support |
 | **Memory Flip** (`/memory`) | Memory | Upgraded | 4 grid difficulties (Easy to Expert), 4 themed card packs, combo streaks, star ratings, and speed timers |
 | **Flag Blitz** (`/flaggame`) | Geography | Upgraded | 100+ crisp SVG flags, region filters, Blitz (3 lives + speed bonus), Zen practice, 15-flag Speedrun, keys `1–4` |
 | **Country Silhouette** (`/country`) | Geography | Built from `ideas.txt` | 52 real Natural Earth SVG outlines, progressive hints (continent, capital, clue), 4-choice & Pro Type autocomplete |

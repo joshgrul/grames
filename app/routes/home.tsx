@@ -2,13 +2,18 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
+  Cpu,
   Dices,
   Flame,
   Gamepad2,
+  Leaf,
+  Play,
+  ShieldCheck,
   Sparkles,
   Trophy,
 } from "lucide-react";
 import { CATEGORIES, GAMES, type GameCategory } from "~/data/games";
+import { loadStoredCartridge } from "~/lib/rom-vault";
 import { sound } from "~/lib/sound";
 import {
   ACHIEVEMENTS,
@@ -19,6 +24,7 @@ import {
 } from "~/lib/storage";
 
 const BADGE_STYLE: Record<string, string> = {
+  Featured: "border-rose-400/50 bg-rose-500/20 text-rose-200",
   Upgraded: "border-violet-400/40 bg-violet-500/20 text-violet-200",
   "From Ideas": "border-emerald-400/40 bg-emerald-500/20 text-emerald-200",
   "New 2027": "border-cyan-400/40 bg-cyan-500/20 text-cyan-200",
@@ -28,15 +34,21 @@ export default function Home() {
   const navigate = useNavigate();
   const [category, setCategory] = useState<GameCategory>("All");
   const [stats, setStats] = useState<PlayerStats>(() => loadStats());
+  const [cachedCartName, setCachedCartName] = useState<string | null>(null);
 
   useEffect(() => {
     setStats(loadStats());
-    return subscribeStats(() => setStats(loadStats()));
+    const unsub = subscribeStats(() => setStats(loadStats()));
+    loadStoredCartridge().then((cart) => {
+      if (cart) setCachedCartName(cart.name);
+    });
+    return unsub;
   }, []);
 
+  const arcadeGames = GAMES.filter((g) => g.id !== "frlg");
   const filteredGames =
     category === "All"
-      ? GAMES
+      ? arcadeGames
       : GAMES.filter((g) => g.category === category);
 
   const launchRandomGame = () => {
@@ -47,89 +59,204 @@ export default function Home() {
 
   return (
     <div className="space-y-10 pb-8">
-      {/* Hero Banner */}
-      <section className="glass-panel relative overflow-hidden rounded-3xl px-6 py-10 text-center sm:px-10 sm:py-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-violet-600/30 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-10 h-56 w-72 rounded-full bg-blue-600/20 blur-3xl"
+      {/* Compact Brand Header */}
+      <section className="flex flex-col items-center text-center pt-2">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
+          <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+          <span>grames.jogr.tech • v2.0 Arcade</span>
+        </div>
+
+        <img
+          src="/toplogo.png"
+          alt="GRames"
+          className="animate-float-slow w-full max-w-[290px] drop-shadow-[0_12px_36px_rgba(124,58,237,0.45)] sm:max-w-sm"
         />
 
-        <div className="relative z-10 flex flex-col items-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
-            <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-            <span>v2.0 — The 2027 Arcade Overhaul</span>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
+          Joshua&apos;s upgraded 2027 browser arcade, featuring a built-in GBA
+          handheld console for{" "}
+          <strong className="text-white">Pokemon FRLG+ 1.5.1</strong> plus seven
+          instant-play originals with live Web Audio and trophies.
+        </p>
+
+        {/* Quick Stats & Actions */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2 text-xs text-slate-300">
+            <Gamepad2 className="h-3.5 w-3.5 text-violet-400" />
+            <span className="font-mono-num font-bold text-white">
+              {GAMES.length}
+            </span>{" "}
+            Cabinets
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3.5 py-2 text-xs text-slate-300">
+            <Flame className="h-3.5 w-3.5 text-sky-400" />
+            <span className="font-mono-num font-bold text-white">
+              {stats.gamesPlayed}
+            </span>{" "}
+            Plays
+          </div>
+          <Link
+            to="/stats"
+            className="inline-flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
+          >
+            <Trophy className="h-3.5 w-3.5 text-amber-400" />
+            <span className="font-mono-num">
+              {stats.unlockedAchievements.length}/{ACHIEVEMENTS.length}
+            </span>{" "}
+            Trophies
+          </Link>
+          <button
+            type="button"
+            onClick={launchRandomGame}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-400/35 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25"
+          >
+            <Dices className="h-3.5 w-3.5" />
+            Surprise Me
+          </button>
+        </div>
+      </section>
+
+      {/* FRONT AND CENTER: Featured FRLG+ 1.5.1 Handheld Console Showcase */}
+      <section className="relative overflow-hidden rounded-[2rem] border border-rose-500/35 bg-gradient-to-br from-[#1f1024]/95 via-[#111226]/95 to-[#0b1c1c]/95 p-6 shadow-[0_24px_70px_-16px_rgba(244,63,94,0.35)] sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-16 h-72 w-72 rounded-full bg-rose-600/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -bottom-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+
+        <div className="relative z-10 grid items-center gap-7 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/50 bg-rose-500/20 px-3 py-1 text-xs font-bold tracking-wide text-rose-200 uppercase">
+                <Flame className="h-3.5 w-3.5 text-rose-400" />
+                Front &amp; Center Favorite
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200">
+                <Leaf className="h-3.5 w-3.5 text-emerald-400" />
+                {cachedCartName
+                  ? "Cartridge Cached & Ready"
+                  : "FRLG-Plus v1.5.1 Patch Built-In"}
+              </span>
+            </div>
+
+            <div>
+              <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Pokemon FireRed &amp; LeafGreen+{" "}
+                <span className="bg-gradient-to-r from-rose-400 via-amber-300 to-emerald-400 bg-clip-text text-transparent">
+                  1.5.1
+                </span>
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
+                Full-speed 60 FPS <strong className="text-white">mGBA</strong>{" "}
+                emulation inside a custom 2027 handheld console. Drop your
+                FireRed v1.0 backup once to auto-patch with{" "}
+                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono-num text-xs text-emerald-300">
+                  frlgPlus.bps
+                </code>{" "}
+                and resume anytime with persistent saves, fast-forward, and
+                controller support.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                "FireRed / LeafGreen Switch",
+                "Challenge & Easy Mode",
+                "Built-in Nuzlocke",
+                "Save States + SRAM",
+                "Gamepad Ready",
+              ].map((pill) => (
+                <span
+                  key={pill}
+                  className="rounded-xl border border-white/12 bg-black/30 px-2.5 py-1 text-xs font-medium text-slate-200"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/frlg"
+                onClick={() => sound.playClick()}
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-rose-500 via-orange-500 to-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-xl shadow-rose-500/30 transition hover:scale-[1.02] hover:brightness-110"
+              >
+                <Play className="h-4 w-4 fill-slate-950" />
+                <span>
+                  {cachedCartName
+                    ? "Resume FRLG+ Console"
+                    : "Launch FRLG+ Console"}
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <span>Client-side patching &amp; local saves</span>
+              </div>
+            </div>
           </div>
 
-          <img
-            src="/toplogo.png"
-            alt="GRames"
-            className="animate-float-slow w-full max-w-sm drop-shadow-[0_12px_36px_rgba(124,58,237,0.45)] sm:max-w-md"
-          />
-
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            From college prototype to full 2027 browser arcade. Play all seven
-            instant-load games with live synthesized audio, local high scores,
-            and unlockable trophies — zero sign-up required.
-          </p>
-
-          {/* Hero Actions & Live Arcade Stats */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={launchRandomGame}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99]"
-            >
-              <Dices className="h-4 w-4" />
-              <span>Surprise Me</span>
-            </button>
-
+          {/* Stylized Mini Handheld Preview */}
+          <div className="lg:col-span-5">
             <Link
-              to="/stats"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/6 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10"
+              to="/frlg"
+              onClick={() => sound.playClick()}
+              className="group block rounded-3xl border border-white/15 bg-gradient-to-b from-[#1a1830] to-[#0a0916] p-4 shadow-2xl transition hover:border-rose-400/50"
             >
-              <Trophy className="h-4 w-4 text-amber-400" />
-              <span>Trophy Cabinet</span>
-            </Link>
-          </div>
+              <div className="mb-2.5 flex items-center justify-between text-[10px] font-bold tracking-widest text-slate-400 uppercase">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                  GRames SP
+                </span>
+                <span className="inline-flex items-center gap-1 text-rose-300">
+                  <Cpu className="h-3 w-3" />
+                  mGBA WASM
+                </span>
+              </div>
 
-          {/* Quick Metrics Bar */}
-          <div className="mt-8 grid w-full max-w-xl grid-cols-3 gap-3">
-            <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-3">
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                <Gamepad2 className="h-3.5 w-3.5 text-violet-400" />
-                <span>Cabinets</span>
+              <div className="relative flex aspect-[3/2] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-black bg-[radial-gradient(circle_at_30%_30%,rgba(244,63,94,0.35),transparent_55%),radial-gradient(circle_at_75%_70%,rgba(16,185,129,0.3),transparent_55%),#060611] p-4 text-center">
+                <div className="flex items-center gap-3 text-4xl transition-transform duration-300 group-hover:scale-110">
+                  <span>🔥</span>
+                  <span className="font-display text-lg font-black text-white/40">
+                    +
+                  </span>
+                  <span>🍃</span>
+                </div>
+                <div className="font-display mt-3 text-lg font-bold text-white">
+                  FRLG-Plus v1.5.1
+                </div>
+                <div className="mt-1 font-mono-num text-[11px] text-emerald-300">
+                  {cachedCartName
+                    ? "PRESS START TO RESUME"
+                    : "DROP FIRERED v1.0 TO PLAY"}
+                </div>
               </div>
-              <div className="font-mono-num mt-1 text-xl font-bold text-white">
-                {GAMES.length}
+
+              <div className="mt-3 flex items-center justify-between px-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-5 w-5 rounded-md bg-white/10 border border-white/15" />
+                  <span className="text-[10px] font-mono-num text-slate-500">
+                    D-PAD
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/20 text-[10px] font-bold text-emerald-200">
+                    B
+                  </span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-rose-400/40 bg-rose-500/20 text-[10px] font-bold text-rose-200">
+                    A
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-3">
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                <Flame className="h-3.5 w-3.5 text-sky-400" />
-                <span>Plays</span>
-              </div>
-              <div className="font-mono-num mt-1 text-xl font-bold text-white">
-                {stats.gamesPlayed}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-black/25 px-3 py-3">
-              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400">
-                <Trophy className="h-3.5 w-3.5 text-amber-400" />
-                <span>Trophies</span>
-              </div>
-              <div className="font-mono-num mt-1 text-xl font-bold text-white">
-                {stats.unlockedAchievements.length}/{ACHIEVEMENTS.length}
-              </div>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Category Filter + Grid */}
+      {/* Category Filter + Arcade Floor Grid */}
       <section className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -137,7 +264,7 @@ export default function Home() {
               Arcade Floor
             </h2>
             <p className="text-xs text-slate-400 sm:text-sm">
-              Choose a game below or filter by category.
+              Seven built-in web games — pick a cabinet or filter by genre.
             </p>
           </div>
 

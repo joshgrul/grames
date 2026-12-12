@@ -17,7 +17,7 @@ export const meta: Route.MetaFunction = () => [
   {
     name: "description",
     content:
-      "Play 7 fast, modern browser mini-games: Memory Flip, Flag Blitz, Country Silhouette, Simon Pulse, Who Goes First, Reflex Arena, and Neon 2048.",
+      "Play Pokemon FRLG+ 1.5.1 on a built-in GBA handheld console plus 7 modern browser mini-games on grames.jogr.tech.",
   },
   { property: "og:title", content: "GRames 2027 — Modern Web Arcade" },
   {

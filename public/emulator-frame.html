@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GRames GBA Core</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #05050d;
+        overflow: hidden;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        color: #e2e8f0;
+      }
+      #game {
+        width: 100%;
+        height: 100%;
+      }
+      #boot-status {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: radial-gradient(circle at 50% 40%, #1b1128 0%, #05050d 75%);
+        text-align: center;
+        padding: 24px;
+      }
+      .spinner {
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 3px solid rgba(244, 63, 94, 0.25);
+        border-top-color: #f43f5e;
+        border-right-color: #10b981;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-status">
+      <div class="spinner"></div>
+      <div id="boot-text" style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #cbd5e1;">
+        Initializing mGBA Core...
+      </div>
+    </div>
+    <div id="game"></div>
+
+    <script>
+      let booted = false;
+
+      function bootRom(romBuffer, gameName) {
+        if (booted) return;
+        booted = true;
+
+        const blob = new Blob([romBuffer], { type: "application/octet-stream" });
+        const romUrl = URL.createObjectURL(blob);
+
+        window.EJS_player = "#game";
+        window.EJS_core = "gba";
+        window.EJS_gameName = gameName || "Pokemon-FRLG-Plus-1.5.1";
+        window.EJS_gameUrl = romUrl;
+        window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+        window.EJS_color = "#f43f5e";
+        window.EJS_startOnLoaded = true;
+        window.EJS_AdUrl = "";
+        window.EJS_Buttons = {
+          playPause: true,
+          restart: true,
+          mute: true,
+          settings: true,
+          fullscreen: true,
+          saveState: true,
+          loadState: true,
+          screenRecord: false,
+          gamepad: true,
+          cheat: true,
+          volume: true,
+          saveSavFiles: true,
+          loadSavFiles: true,
+          quickSave: true,
+          quickLoad: true,
+          screenshot: true,
+          cacheManager: false,
+        };
+        window.EJS_onGameStart = function () {
+          const el = document.getElementById("boot-status");
+          if (el) el.style.display = "none";
+          window.parent.postMessage({ type: "grames-gba-started" }, window.location.origin);
+        };
+
+        const script = document.createElement("script");
+        script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+        script.onerror = function () {
+          const text = document.getElementById("boot-text");
+          if (text) text.textContent = "Failed to load mGBA core from CDN.";
+        };
+        document.body.appendChild(script);
+      }
+
+      window.addEventListener("message", function (event) {
+        if (event.origin !== window.location.origin) return;
+        if (event.data && event.data.type === "grames-load-rom" && event.data.buffer) {
+          bootRom(event.data.buffer, event.data.name);
+        }
+      });
+
+      window.parent.postMessage({ type: "grames-gba-ready" }, window.location.origin);
+    </script>
+  </body>
+</html>

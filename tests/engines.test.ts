@@ -1,8 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COUNTRY_SILHOUETTES } from "~/data/countries";
 import { FLAGS } from "~/data/flags";
 import { GAMES } from "~/data/games";
 import { MEMORY_THEMES } from "~/data/memory-themes";
+import {
+  FIRERED_V1_0_CRC32,
+  FRLG_PLUS_151_CRC32,
+  applyBpsPatch,
+  crc32,
+  formatCrc32,
+  inspectBpsPatch,
+} from "~/lib/bps-patcher";
 import { createFlagDeck, createFlagRound, getFlagsByRegion } from "~/lib/flag-engine";
 import {
   canMoveBoard,
@@ -165,8 +175,8 @@ describe("Who Goes First picker engine", () => {
 
 describe("Dataset integrity", () => {
   it("has valid unique entries across games, flags, and country silhouettes", () => {
-    expect(GAMES).toHaveLength(7);
-    expect(new Set(GAMES.map((g) => g.id)).size).toBe(7);
+    expect(GAMES).toHaveLength(8);
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(8);
 
     expect(FLAGS.length).toBeGreaterThanOrEqual(100);
     expect(new Set(FLAGS.map((f) => f.code)).size).toBe(FLAGS.length);
@@ -176,5 +186,72 @@ describe("Dataset integrity", () => {
       expect(c.path.length).toBeGreaterThan(10);
       expect(c.capital.length).toBeGreaterThan(1);
     }
+  });
+});
+
+function encodeVarInt(value: number): number[] {
+  const out: number[] = [];
+  let v = value;
+  while (true) {
+    const x = v & 0x7f;
+    v = Math.floor(v / 128);
+    if (v === 0) {
+      out.push(0x80 | x);
+      break;
+    }
+    out.push(x);
+    v -= 1;
+  }
+  return out;
+}
+
+function uint32LE(val: number): number[] {
+  return [val & 0xff, (val >>> 8) & 0xff, (val >>> 16) & 0xff, (val >>> 24) & 0xff];
+}
+
+describe("Beat BPS1 patcher & FRLG+ 1.5.1 patch", () => {
+  it("verifies bundled public/patches/frlgPlus.bps header and checksums", () => {
+    const patchBuf = fs.readFileSync(
+      path.resolve("public/patches/frlgPlus.bps")
+    );
+    const info = inspectBpsPatch(new Uint8Array(patchBuf));
+    expect(info.sourceSize).toBe(16 * 1024 * 1024);
+    expect(info.targetSize).toBe(16 * 1024 * 1024);
+    expect(info.sourceCrc32).toBe(FIRERED_V1_0_CRC32);
+    expect(info.targetCrc32).toBe(FRLG_PLUS_151_CRC32);
+    expect(formatCrc32(info.sourceCrc32)).toBe("DD88761C");
+  });
+
+  it("applies BPS1 SourceRead, TargetRead, SourceCopy, and TargetCopy accurately", () => {
+    const source = new Uint8Array([10, 20, 30, 40, 50, 60]);
+    // Target: [10, 20, 99, 50, 99, 50]
+    // 0: SourceRead len 2 -> [10, 20]
+    // 1: TargetRead len 1 -> [99]
+    // 2: SourceCopy len 1, delta +4 (0 -> 4 => 50)
+    // 3: TargetCopy len 2, delta +2 (0 -> 2 => 99, 50)
+    const body: number[] = [
+      0x42, 0x50, 0x53, 0x31, // BPS1
+      ...encodeVarInt(source.length),
+      ...encodeVarInt(6),
+      ...encodeVarInt(0), // metadata len
+      ...encodeVarInt(((2 - 1) << 2) | 0), // SourceRead 2
+      ...encodeVarInt(((1 - 1) << 2) | 1), // TargetRead 1
+      99,
+      ...encodeVarInt(((1 - 1) << 2) | 2), // SourceCopy 1
+      ...encodeVarInt(4 << 1), // +4
+      ...encodeVarInt(((2 - 1) << 2) | 3), // TargetCopy 2
+      ...encodeVarInt(2 << 1), // +2
+    ];
+    const expectedTarget = new Uint8Array([10, 20, 99, 50, 99, 50]);
+    const withCrcs = [
+      ...body,
+      ...uint32LE(crc32(source)),
+      ...uint32LE(crc32(expectedTarget)),
+    ];
+    const patchCrc = crc32(new Uint8Array(withCrcs));
+    const fullPatch = new Uint8Array([...withCrcs, ...uint32LE(patchCrc)]);
+
+    const result = applyBpsPatch(source, fullPatch);
+    expect(Array.from(result)).toEqual(Array.from(expectedTarget));
   });
 });
