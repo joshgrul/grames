@@ -3,6 +3,7 @@ import type { GameId } from "~/lib/storage";
 export type GameCategory =
   | "All"
   | "FPS"
+  | "Classics"
   | "Emulator"
   | "Memory"
   | "Geography"
@@ -70,6 +71,21 @@ export const GAMES: GameMeta[] = [
     accent: "text-cyan-200 border-cyan-400/45 bg-cyan-500/15",
     controls: "Zero Upload • Speed & Rewind • Auto-Save",
     modes: ["10 Built-In ROMs", "0.25×–8× Speed", "Rewind", "Auto-Save"],
+  },
+  {
+    id: "classics",
+    path: "/classics",
+    title: "2010s Web Classics",
+    tagline: "Open-source games and a Coolmath directory",
+    description:
+      "Play 2048, Hextris and more on GRames. Find Run 3, Bloxorz and other favorites on their official Coolmath pages.",
+    category: "Classics",
+    badge: "New 2027",
+    emoji: "🖥️",
+    gradient: "from-amber-500/35 via-orange-600/20 to-rose-600/25",
+    accent: "text-amber-200 border-amber-400/45 bg-amber-500/15",
+    controls: "Touch, mouse or keyboard by game",
+    modes: ["0h h1 & 0h n0", "Hextris & ONOFF", "A Dark Room", "2048 & Fibonacci"],
   },
   {
     id: "frlg",
@@ -196,6 +212,7 @@ export const GAMES: GameMeta[] = [
 export const CATEGORIES: GameCategory[] = [
   "All",
   "FPS",
+  "Classics",
   "Emulator",
   "Memory",
   "Geography",

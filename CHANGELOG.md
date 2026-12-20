@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [2.5.0] · 2026-12-20 · 2010s Web Classics
+
+### Added
+
+- [Play 19 open-source browser games](https://grames.jogr.tech/classics), including 2048, 2584, Hextris, A Dark Room and HexGL. Each game has a shareable link, control guide, fullscreen option and creator credits.
+- [Find 275 Coolmath favorites](https://grames.jogr.tech/classics?shelf=coolmath) in a searchable directory of official game pages. Search handles spaces, ampersands and apostrophes.
+- Filter by genre or touch controls, pick a random game or return to the last title played. Launching a built-in game unlocks Computer Lab Legend.
+
+### Changed
+
+- Verify the pinned game downloads at build time. Remove remote loaders and keep separate storage for legacy games that use the same save keys.
+- Improve narrow-screen navigation and add the collection to the homepage, menu, sitemap and prerendered routes.
+
+---
+
 ## [2.4.0] — 2026-12-12 (Instant-Play GBA Homebrew Arcade, Emulator Speed/Mods & Auto-Save States)
 
 ### Added

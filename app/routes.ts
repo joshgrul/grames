@@ -5,6 +5,7 @@ export default [
   route("aim", "routes/aim/aim.tsx"),
   route("sensitivity", "routes/sensitivity/sensitivity.tsx"),
   route("homebrew", "routes/homebrew/homebrew.tsx"),
+  route("classics", "routes/classics/classics.tsx"),
   route("frlg", "routes/frlg/frlg.tsx"),
   route("stats", "routes/stats.tsx"),
   route("memory", "routes/memory/memory.tsx"),

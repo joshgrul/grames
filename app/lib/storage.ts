@@ -6,6 +6,7 @@ export type GameId =
   | "aim"
   | "sensitivity"
   | "homebrew"
+  | "classics"
   | "frlg"
   | "memory"
   | "flaggame"
@@ -51,6 +52,13 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: "Boot one of the 10 built-in open-source GBA games in the Homebrew Arcade.",
     icon: "🕹️",
     gameId: "homebrew",
+  },
+  {
+    id: "classics_time_traveler",
+    title: "Computer Lab Legend",
+    description: "Launch a built-in game from the 2010s collection.",
+    icon: "🖥️",
+    gameId: "classics",
   },
   {
     id: "kanto_trainer",
@@ -257,6 +265,9 @@ export function recordGamePlay(
   if (gameId === "homebrew") {
     unlockAchievement(stats, "homebrew_collector");
   }
+  if (gameId === "classics") {
+    unlockAchievement(stats, "classics_time_traveler");
+  }
   if (gameId === "frlg") {
     unlockAchievement(stats, "kanto_trainer");
   }
@@ -287,6 +298,8 @@ export function getBestSummaryForGame(
       return stats.playedGames.includes("sensitivity") ? "Calibrated" : null;
     case "homebrew":
       return stats.playedGames.includes("homebrew") ? "10 ROMs ready" : null;
+    case "classics":
+      return stats.playedGames.includes("classics") ? "Computer Lab Legend" : null;
     case "frlg":
       return stats.playedGames.includes("frlg") ? "Console booted" : null;
     case "memory": {

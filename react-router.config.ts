@@ -7,6 +7,7 @@ export default {
     "/aim",
     "/sensitivity",
     "/homebrew",
+    "/classics",
     "/frlg",
     "/stats",
     "/memory",

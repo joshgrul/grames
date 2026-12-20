@@ -74,7 +74,7 @@ export function buildHomeJsonLd(): Record<string, unknown> {
         alternateName: ["GRames", "Grames Arcade"],
         url: `${SITE_URL}/`,
         description:
-          "Free modern browser arcade featuring GRames 3D FPS Aim Trainer, an Inches/360° FPS Sensitivity Calculator across 16 games, a 10-ROM instant-play GBA Homebrew Arcade with speed mods and auto-save states, a separate Pokemon FRLG+ 1.5.1 handheld launcher, and 7 instant-play mini-games.",
+          "Free modern browser arcade featuring open-source 2010s classics and a directory of Coolmath favorites, GRames 3D FPS Aim Trainer, an Inches/360° FPS Sensitivity Calculator across 16 games, a 10-ROM instant-play GBA Homebrew Arcade with speed mods and auto-save states, a separate Pokemon FRLG+ 1.5.1 handheld launcher, and 7 instant-play mini-games.",
         inLanguage: "en-US",
         author: {
           "@type": "Person",

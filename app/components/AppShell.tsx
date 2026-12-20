@@ -5,6 +5,7 @@ import {
   Cpu,
   Crosshair,
   Gamepad2,
+  Monitor,
   Ruler,
   Sparkles,
   Trophy,
@@ -53,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   const unlockedCount = stats.unlockedAchievements.length;
 
@@ -63,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             to="/"
-            className="group flex items-center gap-2.5 focus-visible:outline-none"
+            className="group flex items-center gap-1.5 sm:gap-2.5"
           >
             <img
               src="/icon.png"
@@ -74,13 +75,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="font-display text-xl font-bold tracking-tight text-white">
                 GRames
               </span>
-              <span className="rounded-md bg-gradient-to-r from-violet-500/30 to-blue-500/30 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-200 uppercase border border-violet-400/30">
+              <span className="hidden min-[430px]:inline rounded-md bg-gradient-to-r from-violet-500/30 to-blue-500/30 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-violet-200 uppercase border border-violet-400/30">
                 2027
               </span>
             </div>
           </Link>
 
-          <nav className="flex items-center gap-1.5 sm:gap-2">
+          <nav className="flex items-center gap-1 sm:gap-2">
             {/* Prominent Aim Trainer Shortcut */}
             <Link
               to="/aim"
@@ -123,6 +124,20 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>GBA Arcade</span>
             </Link>
 
+            {/* 2010s Web Classics */}
+            <Link
+              to="/classics"
+              aria-label="2010s Web Classics"
+              className={`hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:inline-flex lg:text-sm ${
+                location.pathname === "/classics"
+                  ? "border-amber-400/50 bg-amber-500/20 text-amber-100"
+                  : "border-white/10 bg-white/5 text-slate-200 hover:border-amber-400/40 hover:bg-white/10"
+              }`}
+            >
+              <Monitor className="h-4 w-4 text-amber-400" />
+              <span className="hidden min-[1110px]:inline">2010s Classics</span><span className="min-[1110px]:hidden">Classics</span>
+            </Link>
+
             {/* Quick Game Switcher */}
             <div className="relative">
               <button
@@ -131,12 +146,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label="Games menu"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-violet-400/40 hover:bg-white/10 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2 py-2 text-xs font-medium sm:px-3 text-slate-200 transition hover:border-violet-400/40 hover:bg-white/10 sm:text-sm"
               >
                 <Gamepad2 className="h-4 w-4 text-violet-400" />
                 <span className="hidden sm:inline">Games</span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                  className={`hidden min-[360px]:inline h-3.5 w-3.5 text-slate-400 transition-transform ${
                     menuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -150,11 +165,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     className="fixed inset-0 z-30 cursor-default"
                     onClick={() => setMenuOpen(false)}
                   />
-                  <div className="glass-panel animate-pop-in absolute right-0 z-40 mt-2 w-72 rounded-2xl p-2 shadow-2xl shadow-black/80">
+                  <div className="glass-panel animate-pop-in fixed right-3 top-14 z-40 mt-2 w-72 max-w-[94vw] sm:absolute sm:top-auto sm:right-0 rounded-2xl p-2 shadow-2xl shadow-black/80">
                     <div className="px-2.5 py-1.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                       Jump to Game ({GAMES.length})
                     </div>
-                    <div className="mt-1 space-y-1">
+                    <div className="mt-1 max-h-[68vh] space-y-1 overflow-y-auto pr-0.5">
                       {GAMES.map((g) => {
                         const active = location.pathname === g.path;
                         return (
@@ -189,14 +204,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to="/stats"
               aria-label={`Trophy Cabinet: ${unlockedCount} of ${ACHIEVEMENTS.length} achievements unlocked`}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition sm:text-sm ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-medium transition sm:px-3 sm:text-sm ${
                 location.pathname === "/stats"
                   ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
                   : "border-white/10 bg-white/5 text-slate-200 hover:border-amber-400/40 hover:bg-white/10"
               }`}
             >
               <Trophy className="h-4 w-4 text-amber-400" />
-              <span className="font-mono-num">
+              <span className="hidden min-[430px]:inline font-mono-num">
                 {unlockedCount}/{ACHIEVEMENTS.length}
               </span>
             </Link>
@@ -258,6 +273,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <Link to="/homebrew" className="hover:text-slate-300 transition">
               GBA Homebrew
+            </Link>
+            <Link to="/classics" className="hover:text-slate-300 transition">
+              2010s Classics
             </Link>
             <Link to="/stats" className="hover:text-slate-300 transition">
               Trophy Cabinet

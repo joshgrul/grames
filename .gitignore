@@ -4,3 +4,6 @@
 # React Router
 /.react-router/
 /build/
+
+# Generated from scripts/classics/archives.json
+/public/classics/*/

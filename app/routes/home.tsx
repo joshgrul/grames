@@ -8,12 +8,14 @@ import {
   Flame,
   Gamepad2,
   Leaf,
+  Monitor,
   Play,
   Ruler,
   ShieldCheck,
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { CLASSIC_GAMES, getPlayedClassicIds } from "~/data/classic-games";
 import { CATEGORIES, GAMES, type GameCategory } from "~/data/games";
 import { HOMEBREW_ROMS } from "~/data/homebrew-roms";
 import { listAllSavedStateSummaries } from "~/lib/emulator-state-vault";
@@ -31,12 +33,12 @@ import {
 
 export function meta() {
   return buildPageMeta({
-    title: "GRames 2027 — Free Browser Arcade, 3D FPS Aim Trainer & GBA Console",
+    title: "GRames 2027 | 2010s Web Classics, Aim Trainer & GBA Arcade",
     description:
-      "Train your FPS aim in GRames Aim Trainer, calculate exact inches/360° across 16 shooters, play 10 built-in open-source GBA games with speed mods and auto-save states, launch Pokemon FRLG+ 1.5.1, and enjoy 7 arcade games.",
+      "Play open-source 2010s games, browse Coolmath classics, train your FPS aim and launch 10 GBA homebrew games on GRames.",
     path: "/",
     keywords:
-      "GRames, GRames 2027, GRames Aim Trainer, FPS aim trainer online, inches per 360 calculator, open source GBA ROMs online, GBA emulator fast forward slow motion, Pokemon FRLG Plus 1.5.1 emulator, Flag Blitz, Reflex Arena, Neon 2048",
+      "GRames, GRames 2027, 2010s browser games, Coolmath directory, 0h h1, 0h n0, Hextris, A Dark Room, GRames Aim Trainer, inches per 360 calculator, open source GBA ROMs online",
     jsonLd: buildHomeJsonLd(),
   });
 }
@@ -54,9 +56,11 @@ export default function Home() {
   const [stats, setStats] = useState<PlayerStats>(() => createDefaultStats());
   const [cachedCartName, setCachedCartName] = useState<string | null>(null);
   const [homebrewSavedCount, setHomebrewSavedCount] = useState<number>(0);
+  const [classicsPlayedCount, setClassicsPlayedCount] = useState<number>(0);
 
   useEffect(() => {
     setStats(loadStats());
+    setClassicsPlayedCount(getPlayedClassicIds().length);
     const unsub = subscribeStats(() => setStats(loadStats()));
     loadStoredCartridge().then((cart) => {
       if (cart) setCachedCartName(cart.name);
@@ -88,7 +92,7 @@ export default function Home() {
       <section className="flex flex-col items-center text-center pt-2">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3.5 py-1 text-xs font-semibold text-violet-200">
           <Sparkles className="h-3.5 w-3.5 text-violet-300" />
-          <span>grames.jogr.tech • v2.4 Arcade + FPS + Instant GBA</span>
+          <span>grames.jogr.tech • v2.5 Arcade + 2010s Classics + FPS + GBA</span>
         </div>
 
         <img
@@ -98,16 +102,17 @@ export default function Home() {
         />
 
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Joshua&apos;s 2027 browser arcade featuring the{" "}
-          <strong className="text-cyan-200">GRames Aim Trainer</strong>, a
-          standalone{" "}
+          Joshua&apos;s 2027 browser arcade featuring{" "}
+          <strong className="text-amber-200">
+            2010s Web Classics
+          </strong>, the{" "}
+          <strong className="text-cyan-200">GRames Aim Trainer</strong>, an{" "}
           <strong className="text-violet-200">
             Inches/360° Sensitivity Calculator
           </strong>
           , a 10-ROM{" "}
-          <strong className="text-emerald-200">GBA Homebrew Arcade</strong> with
-          speed mods &amp; auto-save, a separate FRLG+ launcher, and seven
-          arcade originals.
+          <strong className="text-emerald-200">GBA Homebrew Arcade</strong>, a
+          separate FRLG+ launcher, and seven arcade originals.
         </p>
 
         {/* BIG TOP CTA: GRames Aim Trainer + Separate Inches/360° Calculator */}
@@ -399,6 +404,27 @@ export default function Home() {
               Separate from FRLG+ • Auto-Saves on Leave
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-[2rem] border border-amber-400/30 bg-gradient-to-br from-amber-500/15 via-[#211933] to-[#121829] p-6 sm:p-8">
+        <div className="max-w-xl space-y-3">
+          <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-amber-200">
+            <Monitor className="size-4" /> Computer lab
+            {classicsPlayedCount > 0 && <span>· {classicsPlayedCount}/{CLASSIC_GAMES.length} tried</span>}
+          </p>
+          <h2 className="font-display text-3xl font-bold tracking-tight">2010s Web Classics</h2>
+          <p className="text-sm leading-relaxed text-slate-300">
+            Play 2048, Hextris and A Dark Room right here. Looking for Run 3, Bloxorz or Papa’s Freezeria? Jump to their official Coolmath pages.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/classics" className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-amber-200">
+            <Play className="size-4" /> Play {CLASSIC_GAMES.length} classics
+          </Link>
+          <Link to="/classics?shelf=coolmath" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-bold hover:bg-white/10">
+            Coolmath directory <ArrowRight className="size-4" />
+          </Link>
         </div>
       </section>
 

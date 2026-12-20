@@ -1,0 +1,98 @@
+{
+  "0hh1": {
+    "url": "https://codeload.github.com/florisluiten/0hh1/zip/25910e580d6ea6bc1dfbfd29b2637e47844a96f9",
+    "sha256": "226f49ac08a4d44ff7890f683c79b46219b3901382351e4062f937628396d472"
+  },
+  "0hn0": {
+    "url": "https://codeload.github.com/Techdojo/0hn0/zip/a207bafd92608eec7c112f31992050aad8de4c27",
+    "sha256": "6becbb7c6aa19d9f4187e881f722b3190cc39604459cdbcb83527110eb48fd41"
+  },
+  "hextris": {
+    "url": "https://codeload.github.com/Hextris/hextris/zip/3f4847dc8fd7dab3d1c87e6324b9159d92fbd396",
+    "sha256": "2f4df1172c91c475285fa5fd9a2d313d73e35fd6bb11fccafe47c8bec9e02268"
+  },
+  "onoff": {
+    "url": "https://codeload.github.com/starzonmyarmz/js13k-2018/zip/cb1e2e4615af6195aeb0dade06c08738511dd3b6",
+    "sha256": "7058fb684cef2b9f1ff0d2375f568a7aa2a64f1faedc9f4d57d7d6abd4163c68"
+  },
+  "hexahedral": {
+    "url": "https://codeload.github.com/mminer/hexahedral/zip/a2641001e13afe15ca8488be7d739203471fee77",
+    "sha256": "aa3a4056f68ec514e9ea79298de83ca1806d26b71a7d98525b90db9bad37e31f"
+  },
+  "astray": {
+    "url": "https://codeload.github.com/wwwtyro/Astray/zip/d3c4f61f2cbbe35752fbfa205f85a41d7f9fe0f0",
+    "sha256": "36fda14020b4b8491409fd575f19d62f37dcc7e411ce6c24102a643258148871"
+  },
+  "adarkroom": {
+    "url": "https://codeload.github.com/doublespeakgames/adarkroom/zip/1fada4620b6c66bd07bf15a3f1eb8223df8bc1d7",
+    "sha256": "84da753c7683d99e61ffc60bb3d75bfb750fb53f2042b7ccbf2deb76f0b6e4d8"
+  },
+  "particle-clicker": {
+    "url": "https://codeload.github.com/particle-clicker/particle-clicker/zip/d6762d54eced10cca613262072fe5b44d157aa38",
+    "sha256": "b200946765919afc59f2826b3457b171bda1a642ca05f26a731207198d035e56"
+  },
+  "hexgl": {
+    "url": "https://codeload.github.com/BKcore/HexGL/zip/6addc95a2fce3bf05f4d751823cc054c61a16d68",
+    "sha256": "40fe6b8358e502d675e104b1042306fa108ec0937096b86c609acf8617bfb904"
+  },
+  "2048-classic": {
+    "url": "https://codeload.github.com/gabrielecirulli/2048/zip/478b6ec346e3787f589e4af751378d06ded4cbbc",
+    "sha256": "aba89e4aa20419312f712d7f6d4d038f0e25096591120e2f483f7364108ced29"
+  },
+  "parity": {
+    "url": "https://codeload.github.com/abejfehr/parity/zip/730ecbd24d4cd821bd236f2a441f4e5e2b22654f",
+    "sha256": "bc25cf837710f322300a55b0a9ce4719b818c201e2a18fc9fcb95064034e59db"
+  },
+  "cube-composer": {
+    "url": "https://codeload.github.com/sharkdp/cube-composer/zip/83e5b66b05bd66b6ece56fd1b484f8cc73e136b1",
+    "sha256": "15048ef14a759f62cb2adef1a6fb49aee4cbc6c501f961844d902684db151f0d"
+  },
+  "tower-game": {
+    "url": "https://codeload.github.com/iamkun/tower_game/zip/c6fa84afe179b661fa71cf7cc8788d0c47ca2875",
+    "sha256": "6a83a04d32ac368ec01f88248907156388338d97ae37a7bc002f9dd2322273b4"
+  },
+  "radius-raid": {
+    "url": "https://codeload.github.com/jackrugile/radius-raid-js13k/zip/361ab5166570cfc8a29a4fc15c9afba566117b66",
+    "sha256": "e488cad02f0c760d06b9906da5a0713668d86274fc63131fc6e7b91f9578fc6b"
+  },
+  "underrun": {
+    "url": "https://codeload.github.com/phoboslab/underrun/zip/f933e29152d7fc1ca61d4b3eaa8b29551d7d7a62",
+    "sha256": "af3bdaecf484039541af4b4e24d9406d5da2eeb38365ed3930b3a71c528be62c"
+  },
+  "coil": {
+    "url": "https://codeload.github.com/leereilly/Coil/zip/ea6fd3afae10a6d8a53b07e82be4211619206ede",
+    "sha256": "1f1c197c0d8910f6c953fd243195858233d00aa04788eea91fb1b0029c593e2b"
+  },
+  "core": {
+    "url": "https://codeload.github.com/hakimel/Core/zip/bf80e12fc595debcac2e12821847d0bdc869c3d2",
+    "sha256": "147192a56b27393089b8e2bac1ba000cc9b8d5f9b5e4fd5d160c3809867eb801"
+  },
+  "trust": {
+    "url": "https://codeload.github.com/ncase/trust/zip/6ec45d73befdb922bd40654dd1c1c903a953562f",
+    "sha256": "73aabecf90a942b0f08a3e5a97d25bdf59dcf029256edf361da7d1b343c4f3e4"
+  },
+  "2584": {
+    "url": "https://codeload.github.com/joshlf/2048-Fibonacci/zip/4fca8abdf13984369b65ea8e76922aa000b5e155",
+    "sha256": "5361e34f87de7e0be8ce727815c14f38e713a136f73b28e631c3b48df7d662a4"
+  },
+  "angular-1.3.0-beta.17.min.js": {
+    "url": "https://ajax.googleapis.com/ajax/libs/angularjs/1.3.0-beta.17/angular.min.js",
+    "sha256": "91f121371c25d8438f0d6fd1f135898d1677633fce7ef25dd9fc73e5052763a8"
+  },
+  "jquery-2.1.1.min.js": {
+    "url": "https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js",
+    "sha256": "874706b2b1311a0719b5267f7d1cf803057e367e94ae1ff7bf78c5450d30f5d4"
+  },
+  "bootstrap-3.3.1.min.js": {
+    "url": "https://maxcdn.bootstrapcdn.com/bootstrap/3.3.1/js/bootstrap.min.js",
+    "sha256": "f971b901aeb9e55b07d472afee09bd5ae05159e1119dbd16d993e473565e7fc0"
+  },
+  "main.js": {
+    "url": "https://david-peter.de/cube-composer/dist/main.js",
+    "sha256": "1d0fba559f402f1d72622435f260a9de43a2f4f5b62158b89fa3a087f42086e2"
+  },
+  "main.css": {
+    "url": "https://david-peter.de/cube-composer/dist/main.css",
+    "sha256": "d7562db2bf07cf2b9110b410aeda47a9ee2e0e139b110793c313ca852f7e48d5"
+  }
+}

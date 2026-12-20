@@ -6,7 +6,7 @@
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind-v4-06b6d4?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
 [![CI](https://github.com/joshgrul/grames/actions/workflows/ci.yml/badge.svg)](https://github.com/joshgrul/grames/actions/workflows/ci.yml)
 
-**GRames** started as a college web-programming project with two starter games and a notepad of ideas (`ideas.txt`). **GRames 2027 (v2.4)** transforms it into a complete, statically pre-rendered browser arcade and FPS training suite featuring **GRames Aim Trainer** (3D Pointer Lock arena), a standalone **Inches/360° FPS Sensitivity Calculator** covering 16 popular shooters, a **10-ROM instant-play GBA Homebrew Arcade** with speed/rewind/shader/cheat mods and leave-and-return auto-save states, a separate **GBA handheld console for Pokemon FireRed & LeafGreen+ 1.5.1**, **7 polished original mini-games**, a zero-asset Web Audio synthesizer, local high-score persistence, 15 unlockable achievements, full Google SEO pre-rendering, and an automated Vitest + GitHub Actions CI pipeline.
+**GRames** started as a college project with two games and a list of ideas. Today it includes original arcade games, a 3D aim trainer, a sensitivity calculator, Game Boy Advance homebrew and a [2010s browser game collection](https://grames.jogr.tech/classics).
 
 Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored at [grames.vercel.app](https://grames.vercel.app)).
 
@@ -19,6 +19,7 @@ Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored 
 | **GRames Aim Trainer** (`/aim`) | FPS | Featured | True 3D perspective arena with Raw Input Pointer Lock (`unadjustedMovement`), adjustable DPI & per-game sensitivity, custom crosshairs, and 6 drills (Gridshot, Sixshot, Spidershot, Strafe Track, Target Switch, Headshot Reflex) |
 | **Inches/360° Calculator** (`/sensitivity`) | FPS | New in 2027 | Dedicated FPS sensitivity & turn-distance calculator across 16 popular games (Valorant, CS2, Overwatch 2, Apex, CoD, Fortnite, R6 Siege, Marvel Rivals, THE FINALS, PUBG, etc.) with Windows 1/11–11/11 scaling, Raw Input, Mouse Accel curves, mousepad visualizer, and 0% MDV FOV matching |
 | **GBA Homebrew Arcade** (`/homebrew`) | Emulator | New in 2027 | 10 built-in open-source GBA cartridges ready to play immediately (Butano Fighter, Varooom 3D, Skyland, Blind Jump, uCity Advance, The Purple Night, The Hat Chooses the Wizard, Attack on Voxelburg, MeteoRain, GRIMLIGHT) with 0.25×–8×/MAX speed mods, real-time rewind, CRT/LCD shaders, cheat code injection, 3 quick-save slots, and automatic leave-and-return save states |
+| [**2010s Web Classics**](https://grames.jogr.tech/classics) | Classics | New in v2.5 | Play 19 open-source games here or search 275 [official Coolmath destinations](https://grames.jogr.tech/classics?shelf=coolmath). |
 | **FRLG+ 1.5.1 Handheld** (`/frlg`) | Emulator | Featured | Separate built-in mGBA WebAssembly console with `.gba` & `.zip` drop-in, automatic client-side `frlgPlus.bps` patching, private IndexedDB auto-boot cartridge vault, save states, fast-forward & gamepad support |
 | **Memory Flip** (`/memory`) | Memory | Upgraded | 4 grid difficulties (Easy to Expert), 4 themed card packs, combo streaks, star ratings, and speed timers |
 | **Flag Blitz** (`/flaggame`) | Geography | Upgraded | 100+ crisp SVG flags, region filters, Blitz (3 lives + speed bonus), Zen practice, 15-flag Speedrun, keys `1–4` |
@@ -30,11 +31,25 @@ Play it live at **[grames.jogr.tech](https://grames.jogr.tech)** (also mirrored 
 
 ---
 
+## 2010s Web Classics
+
+[Play 2048](https://grames.jogr.tech/classics?game=2048-classic) or [try the Fibonacci variant](https://grames.jogr.tech/classics?game=2584). The collection includes other games from the same era, even if they never appeared on Coolmath. Games load on demand. Each game that uses browser storage gets a separate set of keys, so an old reset button only clears its own progress.
+
+[Coolmath favorites](https://grames.jogr.tech/classics?shelf=coolmath) is a separate directory. Its links open the official pages in a new tab. Some favorites were first released before 2010. No third-party catalog artwork, games or site code came from Coolmath.
+
+### Preparing the games
+
+The first dev, test or production build downloads pinned game archives and dependencies, checks their SHA-256 digests and prepares the playable files in the ignored directory `public/classics/<id>`. Later runs reuse verified files in `node_modules/.cache/grames-classics`. The browser serves games locally from GRames. No build scripts from the game archives run.
+
+- See the [manifest](scripts/classics/archives.json), [compatibility changes](scripts/classics/prepare.mjs), [game credits](public/classics/LICENSES.md) and [dependency notices](public/classics/NOTICES.txt).
+- When updating a game, review the source, asset rights and any remote requests before changing the pinned revision and digest. Rebuild and check gameplay on a fresh install. A mismatched download stops the build.
+- WebGL games such as HexGL need browser support for hardware-accelerated graphics. The touch filter lists games with touch or tap controls. Some titles work best with a physical keyboard and mouse.
+
 ## Platform Features
 
 - **Unified 2027 Arcade Shell**: Persistent glassmorphic navigation, instant client-side routing (`React Router v7`), quick game switcher, and mobile-first responsive layouts.
 - **Zero-Asset Web Audio Engine (`app/lib/sound.ts`)**: All UI clicks, card flips, Simon harmonies, 2048 merge pitches, and win fanfares are synthesized live via the Web Audio API with a global mute toggle.
-- **Trophy Cabinet (`/stats`)**: LocalStorage persistence tracks personal bests across every game and unlocks 15 arcade achievements with live toast notifications.
+- **Trophy Cabinet (`/stats`)**: LocalStorage persistence tracks personal bests across every game and unlocks 16 arcade achievements with live toast notifications.
 - **Search-Engine Optimized Static Pre-Rendering**: Every route pre-renders full crawlable HTML at build time with unique `<title>`, meta descriptions, canonical links (`https://grames.jogr.tech`), `robots.txt`, `sitemap.xml`, `og-card.png`, and `VideoGame`/`WebSite` JSON-LD structured data.
 - **Reproducible Geographic Data (`scripts/generate-country-paths.mjs`)**: Country silhouettes are projected from Natural Earth (`world-atlas`) TopoJSON into distortion-free Azimuthal Equal-Area SVG paths.
 - **Tested Pure Game Engines**: Core mechanics live in framework-agnostic TypeScript modules under `app/lib/` covered by Vitest unit tests.
@@ -65,7 +80,7 @@ grames/
 │   ├── app.css               # 2027 Neon Arcade design system
 │   ├── root.tsx              # Layout, metadata, HydrateFallback, ErrorBoundary
 │   └── routes.ts             # Route manifest
-├── public/                   # Branding assets, og-card.png, robots.txt, sitemap.xml, patches/frlgPlus.bps, roms/*.zip + LICENSES.md
+├── public/                   # Branding assets, og-card.png, robots.txt, sitemap.xml, patches/frlgPlus.bps, roms/*.zip, classics/* + LICENSES.md
 ├── scripts/                  # Natural Earth SVG silhouette generator
 ├── tests/                    # Vitest unit tests for game engines & datasets
 ├── CHANGELOG.md              # Dated release history
@@ -96,6 +111,7 @@ Open `http://localhost:5173` in your browser.
 
 | Command | Description |
 | --- | --- |
+| `npm run classics` | Verify and prepare just the browser games |
 | `npm run dev` | Start Vite + React Router dev server with HMR |
 | `npm run typecheck` | Generate React Router route types and run `tsc` |
 | `npm test` | Run Vitest unit test suite |
@@ -106,4 +122,4 @@ Open `http://localhost:5173` in your browser.
 
 ## License
 
-MIT © Joshua Grullon — see [LICENSE](./LICENSE).
+GRames code is MIT © Joshua Grullon. See [LICENSE](./LICENSE). The [web classics](public/classics/LICENSES.md) and [GBA homebrew](public/roms/LICENSES.md) have their own licenses.
