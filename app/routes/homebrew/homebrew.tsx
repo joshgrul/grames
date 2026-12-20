@@ -75,18 +75,18 @@ import { recordGamePlay } from "~/lib/storage";
 
 export function meta() {
   const description =
-    "Play 10 built-in open-source Game Boy Advance homebrew games instantly in your browser with zero downloads: speed up up to 8x, slow motion, real-time rewind, CRT/LCD shaders, cheat mods, and automatic save states when you leave and come back.";
+    "Play 10 Game Boy Advance homebrew games in your browser. Change speed, rewind, try CRT or LCD shaders and resume from a local save.";
   return buildPageMeta({
-    title: "GBA Homebrew Arcade — 10 Instant Open-Source ROMs & Mod Emulator — GRames 2027",
+    title: "GBA Homebrew Arcade | 10 games with rewind and saves | GRames",
     description,
     path: "/homebrew",
     keywords:
-      "open source GBA ROMs online, play GBA homebrew in browser, mGBA web emulator fast forward slow motion rewind, Skyland GBA, Varooom 3D, Butano Fighter, Blind Jump, uCity Advance, GRames",
+      "GBA homebrew games online, play GBA homebrew in browser, mGBA web emulator fast forward slow motion rewind, Skyland GBA, Varooom 3D, Butano Fighter, Blind Jump, uCity Advance, GRames",
     jsonLd: buildGameJsonLd({
       name: "GRames GBA Homebrew Arcade",
       description,
       path: "/homebrew",
-      genre: "Retro Handheld / Open-Source Arcade",
+      genre: "Retro Handheld / Homebrew Arcade",
     }),
   });
 }
@@ -243,7 +243,7 @@ export default function HomebrewArcadeRoute() {
     [postToEmu]
   );
 
-  // Load & boot a built-in open-source cartridge
+  // Load & boot a built-in cartridge
   const launchCartridge = useCallback(
     async (
       entry: HomebrewRomEntry,
@@ -683,7 +683,7 @@ export default function HomebrewArcadeRoute() {
       <GameHeader
         emoji="🕹️"
         title="GBA Homebrew Arcade"
-        subtitle="10 built-in open-source Game Boy Advance cartridges ready to play immediately. Speed up, slow down, rewind, apply shaders or cheat mods, and leave knowing your exact frame auto-saves for when you return."
+        subtitle="Pick a game, adjust the speed or rewind a tricky section. Save states stay in this browser."
         badge="10 Built-In ROMs"
         controlsHint="Arrows • Z/X • A/S • [ / ] Speed • Backspace Rewind"
       />
@@ -800,7 +800,7 @@ export default function HomebrewArcadeRoute() {
                     {activeGame.title}
                   </div>
                   <p className="text-xs text-cyan-200/85">
-                    {loadingRomMsg ?? "Ready to boot built-in open-source cartridge."}
+                    {loadingRomMsg ?? "Ready to boot built-in cartridge."}
                   </p>
                 </div>
               )}
@@ -1511,12 +1511,12 @@ export default function HomebrewArcadeRoute() {
         </div>
       </div>
 
-      {/* BUILT-IN 10-CARTRIDGE OPEN-SOURCE SHELF */}
+      {/* HOMEBREW CARTRIDGES */}
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
-              Built-In Open-Source Cartridges ({HOMEBREW_ROMS.length})
+              Homebrew cartridges ({HOMEBREW_ROMS.length})
             </h2>
             <p className="text-xs text-slate-400 sm:text-sm">
               Click any game to hot-swap immediately. Your current game
@@ -1615,7 +1615,7 @@ export default function HomebrewArcadeRoute() {
                     href={rom.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    title={`Open source repository (${rom.license})`}
+                    title={`${rom.creator} · ${rom.licenseNote}`}
                     className="inline-flex items-center gap-1 truncate text-[10px] font-medium text-slate-400 hover:text-cyan-300"
                   >
                     <span className="truncate">{rom.license}</span>
@@ -1644,25 +1644,24 @@ export default function HomebrewArcadeRoute() {
         </div>
       </section>
 
-      {/* Open-Source License Credit + Separate FRLG+ Pointer */}
+      {/* Homebrew credits + Separate FRLG+ Pointer */}
       <section className="glass-panel flex flex-col items-start justify-between gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-cyan-200 uppercase">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            100% Open-Source Homebrew Collection
+            Game credits and licenses
           </div>
           <p className="text-xs leading-relaxed text-slate-400">
-            All 10 built-in cartridges are original community GBA homebrew games
-            bundled with full open-source credit (
+            Each game has its own terms for code, art and music. See the{" "}
             <a
               href="/roms/LICENSES.md"
               target="_blank"
               rel="noreferrer"
               className="text-cyan-300 underline hover:text-cyan-200"
             >
-              view full license table
+              credits and license table
             </a>
-            ). Catalog metadata verified via{" "}
+            . Catalog details from{" "}
             <a
               href="https://hh.gbdev.io"
               target="_blank"

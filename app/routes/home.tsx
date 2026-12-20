@@ -38,7 +38,7 @@ export function meta() {
       "Play open-source 2010s games, browse Coolmath classics, train your FPS aim and launch 10 GBA homebrew games on GRames.",
     path: "/",
     keywords:
-      "GRames, GRames 2027, 2010s browser games, Coolmath directory, 0h h1, 0h n0, Hextris, A Dark Room, GRames Aim Trainer, inches per 360 calculator, open source GBA ROMs online",
+      "GRames, GRames 2027, 2010s browser games, Coolmath directory, 0h h1, 0h n0, Hextris, A Dark Room, GRames Aim Trainer, inches per 360 calculator, GBA homebrew online",
     jsonLd: buildHomeJsonLd(),
   });
 }
@@ -214,7 +214,7 @@ export default function Home() {
                 <Leaf className="h-3.5 w-3.5 text-emerald-400" />
                 {cachedCartName
                   ? "Cartridge Cached & Ready"
-                  : "FRLG-Plus v1.5.1 Patch Built-In"}
+                  : "Optional local patch"}
               </span>
             </div>
 
@@ -226,14 +226,9 @@ export default function Home() {
                 </span>
               </h1>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
-                Full-speed 60 FPS <strong className="text-white">mGBA</strong>{" "}
-                emulation inside a custom 2027 handheld console. Drop your
-                FireRed v1.0 backup once to auto-patch with{" "}
-                <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono-num text-xs text-emerald-300">
-                  frlgPlus.bps
-                </code>{" "}
-                and resume anytime with persistent saves, fast-forward, and
-                controller support.
+                Load a personal cartridge or pair FireRed USA v1.0 with the
+                author’s optional FRLG+ patch. Your game and saves stay in
+                this browser. Return for fast-forward and controller support.
               </p>
             </div>
 
@@ -348,7 +343,7 @@ export default function Home() {
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-200">
                 {homebrewSavedCount > 0
                   ? `${homebrewSavedCount} Auto-Saved Game${homebrewSavedCount > 1 ? "s" : ""} Ready`
-                  : `${HOMEBREW_ROMS.length} Built-In Open-Source ROMs`}
+                  : `${HOMEBREW_ROMS.length} Built-In Homebrew Games`}
               </span>
             </div>
 
@@ -360,7 +355,7 @@ export default function Home() {
             </h2>
 
             <p className="text-sm leading-relaxed text-slate-300">
-              Jump straight into 10 pre-loaded open-source GBA games including{" "}
+              Jump straight into 10 GBA homebrew games including{" "}
               <strong className="text-white">Butano Fighter</strong>,{" "}
               <strong className="text-white">Varooom 3D</strong>,{" "}
               <strong className="text-white">Skyland</strong>,{" "}

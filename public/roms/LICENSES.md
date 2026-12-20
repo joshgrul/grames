@@ -1,21 +1,25 @@
-# Bundled Open-Source GBA Homebrew ROMs & Licenses
+# GBA homebrew credits
 
-Every Game Boy Advance (`.gba`) ROM bundled inside `public/roms/` (stored as `.zip` archives for fast browser loading) is an original open-source homebrew game distributed under its creator's public open-source license. No commercial or copyrighted Nintendo ROMs are included in this repository.
+The ten existing cartridges are ZIP archives containing GBA binaries. This register describes the upstream projects. The files do not identify an exact source commit for each build. Verify the matching source, dependencies, media rights and notices before redistribution.
 
-| Cartridge | File | Creator(s) | License | Upstream Source |
-| --- | --- | --- | --- | --- |
-| **Varooom 3D** | `varooom-3d.zip` | GValiente, tempest, Kaappis | Code: `zlib`; Art/Audio: `CC BY-NC-SA 4.0` | https://github.com/GValiente/butano/tree/master/games/varooom-3d |
-| **Butano Fighter** | `butano-fighter.zip` | GValiente | Code: `zlib`; Art/Audio: `CC BY-NC-SA 4.0` | https://github.com/GValiente/butano/tree/master/games/butano-fighter |
-| **Skyland** | `skyland.zip` | Evan Bowman | `MPL-2.0` | https://github.com/evanbowman/skyland |
-| **Blind Jump** | `blind-jump.zip` | Evan Bowman | Source: `MIT`; GBA Build: `GPL` | https://github.com/evanbowman/blind-jump-portable |
-| **uCity Advance** | `ucity-advance.zip` | AntonioND | `GPL-3.0-or-later` | https://github.com/AntonioND/ucity-advance |
-| **The Purple Night** | `the-purple-night.zip` | Corwin Kuiper, Gwilym Kuiper, Sam Williams | `MPL-2.0` | https://github.com/agbrs/agb/tree/master/examples/the-purple-night |
-| **The Hat Chooses the Wizard** | `the-hat-chooses-the-wizard.zip` | Corwin Kuiper, Gwilym Kuiper | `MPL-2.0` | https://github.com/agbrs/agb/tree/master/examples/the-hat-chooses-the-wizard |
-| **Attack on Voxelburg** | `attack-on-voxelburg.zip` | MutantStargoat (nuclear) | `GPL-3.0-or-later` | https://github.com/MutantStargoat/voxelburg |
-| **MeteoRain** | `meteorain.zip` | Dr. Ludos | `MIT` | https://github.com/drludos/meteorain-gba |
-| **GRIMLIGHT: The Hollow Bell** | `grimlight.zip` | retroromrunner | `MIT` | https://github.com/retroromrunner/grimlight |
+| Game and source | File | Creator credits | Code and media |
+| --- | --- | --- | --- |
+| [Varooom 3D](https://github.com/GValiente/butano/tree/master/games/varooom-3d) | `varooom-3d.zip` | GValiente, tempest, Kaappis and the credited artists | Butano uses zlib. See the separate graphics, voice, music and sound credits below. |
+| [Butano Fighter](https://github.com/GValiente/butano/tree/master/games/butano-fighter) | `butano-fighter.zip` | GValiente and the credited artists | Butano uses zlib. Individual graphics and audio have different terms. |
+| [Skyland](https://github.com/evanbowman/skyland-gba) | `skyland.zip` | Evan Bowman | MPL-2.0 software. See the [additional notices](https://github.com/evanbowman/skyland-gba/tree/master/licenses). |
+| [Blind Jump](https://github.com/evanbowman/blind-jump-portable) | `blind-jump.zip` | Evan Bowman | Most source is MIT. The author identifies GPL terms for the GBA build. |
+| [uCity Advance](https://github.com/AntonioND/ucity-advance) | `ucity-advance.zip` | AntonioND and the credited musicians | GPL-3.0-only code. Art, original audio and third-party music have distinct terms below. |
+| [The Purple Night](https://github.com/agbrs/agb/tree/master/examples/the-purple-night) | `the-purple-night.zip` | Corwin Kuiper, Gwilym Kuiper, Sam Williams | The agb project uses MPL-2.0. Check the assets separately. |
+| [The Hat Chooses the Wizard](https://github.com/agbrs/agb/tree/master/examples/the-hat-chooses-the-wizard) | `the-hat-chooses-the-wizard.zip` | Corwin Kuiper, Gwilym Kuiper | The agb project uses MPL-2.0. Check the assets separately. |
+| [Attack on Voxelburg](https://github.com/MutantStargoat/voxelburg) | `attack-on-voxelburg.zip` | John Tsiombikas (nuclear, MutantStargoat) | GPL-3.0-or-later |
+| [MeteoRain](https://github.com/drludos/meteorain-gba) | `meteorain.zip` | Dr. Ludos, music by Warlord | MIT code. “Overmode” uses CC BY-NC-SA. The project also credits Evan Bowman’s BPCore engine. |
+| [GRIMLIGHT: The Hollow Bell](https://github.com/retroromrunner/grimlight) | `grimlight.zip` | retroromrunner | MIT project license |
 
-## License Notes
-- **Non-commercial clause (`CC BY-NC-SA 4.0`)**: *Varooom 3D* and *Butano Fighter* assets are used strictly non-commercially on this free community arcade with full attribution and upstream source links.
-- **Copyleft (`GPL-3.0`, `MPL-2.0`)**: Unmodified official homebrew binaries are distributed alongside direct links to their full upstream source repositories.
-- **Catalog credit**: Community preservation metadata verified via [Homebrew Hub](https://hh.gbdev.io) (`gbadev-org/games`).
+## Art and audio
+
+- **Butano Fighter**. Read the [graphics](https://github.com/GValiente/butano/blob/master/games/butano-fighter/credits/graphics.txt), [music](https://github.com/GValiente/butano/blob/master/games/butano-fighter/credits/music.txt) and [effects](https://github.com/GValiente/butano/blob/master/games/butano-fighter/credits/sound_effects.txt) credits. Tracks have different terms, including CC0, attribution, noncommercial, share-alike and no-derivatives conditions.
+- **Varooom 3D**. The [credits folder](https://github.com/GValiente/butano/tree/master/games/varooom-3d/credits) includes graphics, music and effects. The [voice credits](https://github.com/GValiente/butano/blob/master/games/varooom-3d/credits/voices.txt) distinguish Kaappis’s announcer recordings from the eJay samples credited to Yelsi AG. Check the [graphics credits](https://github.com/GValiente/butano/blob/master/games/varooom-3d/credits/graphics.txt) for the GBA Jam logo.
+- **uCity Advance**. The author identifies CC BY-NC-SA 4.0 for art, original songs and sound effects. Most music has separate Mod Archive terms. See the [license files](https://github.com/AntonioND/ucity-advance/tree/master/licenses).
+- **MeteoRain**. The [author’s music notes](https://github.com/drludos/meteorain-gba#readme) describe the soundtrack and conversion.
+
+The [Butano license](https://github.com/GValiente/butano/blob/master/LICENSE) covers the engine. See [agb](https://github.com/agbrs/agb) for the Rust examples and [Homebrew Hub](https://hh.gbdev.io) for catalog information.

@@ -49,7 +49,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: "homebrew_collector",
     title: "Instant Cartridge",
-    description: "Boot one of the 10 built-in open-source GBA games in the Homebrew Arcade.",
+    description: "Boot one of the 10 built-in GBA games in the Homebrew Arcade.",
     icon: "🕹️",
     gameId: "homebrew",
   },

@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2026-12-20 · Open-source links and local FRLG+ patching
+
+- Open the public source from the arcade header. Find the MIT license and contribution guide in the footer.
+- Follow the same locked installation and checks used by the project’s build workflow.
+- Distinguish the project license from game and media credits. Correct the uCity Advance code license and identify separate music and artwork terms.
+- Update the BPS specification link and Skyland source link. Keep the existing save keys and original copyright notice.
+- Replace the bundled FRLG+ patch with the [author’s release page](https://github.com/Deokishisu/FRLG-Plus/releases/tag/v1.5.1) and a local file picker. Verify the file before applying it. Existing local cartridges can still resume.
+
 ## [2.5.0] · 2026-12-20 · 2010s Web Classics
 
 ### Added
@@ -21,17 +29,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [2.4.0] — 2026-12-12 (Instant-Play GBA Homebrew Arcade, Emulator Speed/Mods & Auto-Save States)
+## [2.4.0] · 2026-12-12 (Instant-Play GBA Homebrew Arcade, Emulator Speed/Mods & Auto-Save States)
 
 ### Added
-- **Standalone GBA Homebrew Arcade (`/homebrew`)**: Completely separate from the `/frlg` FireRed & LeafGreen+ launcher, shipping **10 verified original open-source GBA homebrew cartridges** (`public/roms/*.zip` with full attributions in `public/roms/LICENSES.md`) ready for instant 1-click browser play with zero manual ROM uploads: *Butano Fighter*, *Varooom 3D*, *Skyland*, *Blind Jump*, *The Hat Chooses the Wizard*, *The Purple Night*, *uCity Advance*, *Attack on Voxelburg*, *MeteoRain*, and *GRIMLIGHT: The Hollow Bell*.
+- **Standalone GBA Homebrew Arcade (`/homebrew`)**: Completely separate from the `/frlg` FireRed & LeafGreen+ launcher, shipping **10 GBA homebrew cartridges** (`public/roms/*.zip` with full attributions in `public/roms/LICENSES.md`) ready for instant 1-click browser play with zero manual ROM uploads: *Butano Fighter*, *Varooom 3D*, *Skyland*, *Blind Jump*, *The Hat Chooses the Wizard*, *The Purple Night*, *uCity Advance*, *Attack on Voxelburg*, *MeteoRain*, and *GRIMLIGHT: The Hollow Bell*.
 - **Full Emulator Speed, Rewind & Mod Controls**: Upgraded `public/emulator-frame.html` with a live bidirectional control bridge supporting slow motion (`0.25×`, `0.5×`), normal (`1×`), fast-forward (`1.5×`, `2×`, `3×`, `4×`, `MAX`, plus custom `0.25×–8×` slider and `[` / `]` / `\` hotkeys), real-time hold-to-rewind (`Backspace` or button), pause/resume, reset, volume/mute, PNG screenshots, 7 WebGL CRT/Smooth shaders + GBA LCD pixel-grid overlay, and a per-game GameShark / Action Replay / CodeBreaker cheat mod manager.
-- **Automatic Leave & Return Save States (`app/lib/emulator-state-vault.ts`)**: Shared same-origin IndexedDB state persistence (`grames_emulator_states_v1`) that automatically captures your exact frame every 8 seconds, on tab hide (`visibilitychange`), page unload (`pagehide`), pause, React route navigation away, and before cartridge hot-swaps — then automatically restores your last played game and exact save state when you return. Includes 3 manual quick-save slots per cartridge plus `.state` import/export and `.sav` SRAM export.
+- **Automatic Leave & Return Save States (`app/lib/emulator-state-vault.ts`)**: Shared same-origin IndexedDB state persistence (`grames_emulator_states_v1`) that automatically captures your exact frame every 8 seconds, on tab hide (`visibilitychange`), page unload (`pagehide`), pause, React route navigation away, and before cartridge hot-swaps · then automatically restores your last played game and exact save state when you return. Includes 3 manual quick-save slots per cartridge plus `.state` import/export and `.sav` SRAM export.
 - **Vitest ROM Integrity & Mod Engine Suite**: Added automated tests verifying all 10 bundled `.zip` ROMs extract cleanly to valid GBA `0x96` cartridges alongside speed-mode mapping, cheat normalization, and save-state formatting checks.
 
 ---
 
-## [2.3.0] — 2026-12-12 (GRames Aim Trainer, Inches/360° FPS Calculator & GBA Auto-Boot)
+## [2.3.0] · 2026-12-12 (GRames Aim Trainer, Inches/360° FPS Calculator & GBA Auto-Boot)
 
 ### Added
 - **GRames Aim Trainer (`/aim`)**: Dedicated 3D first-person perspective aim trainer powered by HTML5 Canvas + analytical ray-sphere hit detection, Raw Input Pointer Lock (`unadjustedMovement: true` with 2D fallback), adjustable DPI & sensitivity matched to 16 FPS game profiles, custom crosshairs, procedural audio feedback, 6 drills (Gridshot Ultimate, Sixshot Precision, Spidershot Flick, Strafe Track, Target Switch, Headshot Reflex), Bronze-to-Radiant ranks, and 2 new Trophy Cabinet achievements.
@@ -41,7 +49,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [2.2.0] — 2026-12-12 (Google SEO, Static Pre-Rendering & QA Polish)
+## [2.2.0] · 2026-12-12 (Google SEO, Static Pre-Rendering & QA Polish)
 
 ### Added
 - **Static Pre-Rendering (`prerender`)**: All 10 routes (`/`, `/frlg`, `/memory`, `/flaggame`, `/country`, `/simon`, `/whogoesfirst`, `/reflex`, `/2048`, `/stats`) now pre-render full crawlable static HTML at build time instead of a client-only loading shell.
@@ -55,7 +63,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [2.1.0] — 2026-12-12 (Custom Domain & FRLG+ 1.5.1 Handheld Console)
+## [2.1.0] · 2026-12-12 (Custom Domain & FRLG+ 1.5.1 Handheld Console)
 
 ### Added
 - **Featured FRLG+ 1.5.1 Handheld Console (`/frlg`)**: Front-and-center GBA emulator powered by EmulatorJS (`mGBA` WebAssembly core) inside a custom 2027 handheld console bezel with fullscreen, save states, SRAM battery saves, fast-forward, and USB/Bluetooth controller support.
@@ -65,7 +73,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [2.0.0] — 2026-12-12 (The 2027 Arcade Overhaul)
+## [2.0.0] · 2026-12-12 (The 2027 Arcade Overhaul)
 
 ### Added
 - **Country Silhouette (`/country`)**: Implemented from `ideas.txt` with 52 geographically accurate Natural Earth SVG country outlines, progressive hints (Continent, Capital, Clue), 10-Round Challenge & Endless modes, and 4-Choice or Pro Type autocomplete input.
@@ -92,7 +100,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [1.0.0] — 2025-04-30 (Original College Release)
+## [1.0.0] · 2025-04-30 (Original College Release)
 
 ### Added
 - Initial React Router v7 + Tailwind CSS v4 deployment on Vercel (`grames.vercel.app`).

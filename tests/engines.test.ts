@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { readLocalPatch } from "~/lib/local-patch";
 import { COUNTRY_SILHOUETTES } from "~/data/countries";
 import { FLAGS } from "~/data/flags";
 import { GAMES } from "~/data/games";
@@ -22,8 +23,6 @@ import {
   spawnTargetForDrill,
 } from "~/lib/aim-engine";
 import {
-  FIRERED_V1_0_CRC32,
-  FRLG_PLUS_151_CRC32,
   LEAFGREEN_V1_1_CRC32,
   applyBpsPatch,
   crc32,
@@ -249,16 +248,16 @@ function uint32LE(val: number): number[] {
 }
 
 describe("Beat BPS1 patcher & FRLG+ 1.5.1 patch", () => {
-  it("verifies bundled public/patches/frlgPlus.bps header and checksums", () => {
-    const patchBuf = fs.readFileSync(
-      path.resolve("public/patches/frlgPlus.bps")
-    );
-    const info = inspectBpsPatch(new Uint8Array(patchBuf));
-    expect(info.sourceSize).toBe(16 * 1024 * 1024);
-    expect(info.targetSize).toBe(16 * 1024 * 1024);
-    expect(info.sourceCrc32).toBe(FIRERED_V1_0_CRC32);
-    expect(info.targetCrc32).toBe(FRLG_PLUS_151_CRC32);
-    expect(formatCrc32(info.sourceCrc32)).toBe("DD88761C");
+  it("keeps private inputs out of the public folder", () => {
+    const files = fs.readdirSync("public", { recursive: true });
+    expect(files.filter((file) => /[.](bps|gba|sav)$/i.test(String(file)))).toEqual([]);
+  });
+
+  it("rejects a renamed cartridge or mismatched patch before use", async () => {
+    const wrong = new Uint8Array(1_549_850);
+    await expect(readLocalPatch(new File([wrong], "game.gba"))).rejects.toThrow("frlgPlus.bps");
+    await expect(readLocalPatch(new File(["bad"], "patch.bps"))).rejects.toThrow("frlgPlus.bps");
+    await expect(readLocalPatch(new File([wrong], "patch.bps"))).rejects.toThrow("frlgPlus.bps");
   });
 
   it("applies BPS1 SourceRead, TargetRead, SourceCopy, and TargetCopy accurately", () => {
@@ -290,6 +289,12 @@ describe("Beat BPS1 patcher & FRLG+ 1.5.1 patch", () => {
     const patchCrc = crc32(new Uint8Array(withCrcs));
     const fullPatch = new Uint8Array([...withCrcs, ...uint32LE(patchCrc)]);
 
+    expect(inspectBpsPatch(fullPatch)).toMatchObject({
+      sourceSize: source.length,
+      targetSize: expectedTarget.length,
+      sourceCrc32: crc32(source),
+      targetCrc32: crc32(expectedTarget),
+    });
     const result = applyBpsPatch(source, fullPatch);
     expect(Array.from(result)).toEqual(Array.from(expectedTarget));
   });
@@ -570,8 +575,8 @@ describe("ZIP ROM extractor & GBA header reader", () => {
   });
 });
 
-describe("Bundled Open-Source GBA Homebrew ROMs & Mod Engine", () => {
-  it("bundles all 10 open-source ZIP ROMs with valid GBA cartridge headers and license notice", async () => {
+describe("Bundled GBA Homebrew ROMs & Mod Engine", () => {
+  it("bundles all 10 homebrew ZIP ROMs with valid GBA cartridge headers and license notice", async () => {
     expect(HOMEBREW_ROMS).toHaveLength(10);
     expect(new Set(HOMEBREW_ROMS.map((r) => r.id)).size).toBe(10);
     expect(fs.existsSync(path.resolve("public/roms/LICENSES.md"))).toBe(true);

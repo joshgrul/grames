@@ -6,7 +6,6 @@ import {
   Flame,
   Gamepad2,
   HardDrive,
-  Info,
   Keyboard,
   Leaf,
   Maximize2,
@@ -25,6 +24,7 @@ import {
   detectGbaRom,
   formatCrc32,
 } from "~/lib/bps-patcher";
+import { PATCH_RELEASE, readLocalPatch } from "~/lib/local-patch";
 import { extractGbaFromZip } from "~/lib/rom-archive";
 import {
   clearStoredCartridge,
@@ -41,7 +41,7 @@ import { recordGamePlay } from "~/lib/storage";
 
 export function meta() {
   const description =
-    "Play Pokemon FireRed & LeafGreen+ 1.5.1 in your browser with a built-in 60 FPS mGBA WebAssembly handheld console, automatic frlgPlus.bps patching, save states, fast-forward, and gamepad support.";
+    "Play Pokemon FireRed & LeafGreen+ 1.5.1 in your browser with a built-in 60 FPS mGBA WebAssembly handheld console, an optional local BPS patch, save states, fast-forward, and gamepad support.";
   return buildPageMeta({
     title: "Pokemon FRLG+ 1.5.1 Web GBA Emulator Console — GRames 2027",
     description,
@@ -97,6 +97,10 @@ export default function FrlgConsoleRoute() {
     isFrlgPlus: boolean;
   } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [patch, setPatch] = useState<Uint8Array | null>(null);
+  const [pending, setPending] = useState<File | null>(null);
+  const patchPanel = useRef<HTMLElement | null>(null);
+  const patchInput = useRef<HTMLInputElement | null>(null);
   const [isPatching, setIsPatching] = useState(false);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -156,7 +160,10 @@ export default function FrlgConsoleRoute() {
     if (!activeRom) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      if (event.data?.type === "grames-gba-ready" && iframeRef.current?.contentWindow) {
+      if (
+        event.data?.type === "grames-gba-ready" &&
+        iframeRef.current?.contentWindow
+      ) {
         const copy = activeRom.buffer.slice(0);
         iframeRef.current.contentWindow.postMessage(
           {
@@ -175,7 +182,33 @@ export default function FrlgConsoleRoute() {
     return () => window.removeEventListener("message", onMessage);
   }, [activeRom]);
 
-  const handleRomFile = async (file: File) => {
+  useEffect(() => {
+    if (pending) patchPanel.current?.focus();
+  }, [pending]);
+
+  const choosePatch = async (file: File) => {
+    if (isPatching) return;
+    setErrorMsg(null);
+    setStatusNote(null);
+    setIsPatching(true);
+    setPatch(null);
+    try {
+      setPatch(await readLocalPatch(file));
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Unable to open that patch."
+      );
+    } finally {
+      setIsPatching(false);
+    }
+  };
+
+  const handleRomFile = async (file: File, original = false) => {
+    if (isPatching) return;
+    if (file.name.toLowerCase().endsWith(".bps")) {
+      await choosePatch(file);
+      return;
+    }
     setErrorMsg(null);
     setStatusNote(null);
 
@@ -185,9 +218,7 @@ export default function FrlgConsoleRoute() {
 
     if (!isGba && !isZip) {
       sound.playError();
-      setErrorMsg(
-        "Please select a .gba or .zip file (Pokemon FireRed USA v1.0 for auto FRLG+ 1.5.1 patching, or any personal .gba / .zip GBA cartridge)."
-      );
+      setErrorMsg("Please select a GBA cartridge (.gba or .zip).");
       return;
     }
 
@@ -211,16 +242,19 @@ export default function FrlgConsoleRoute() {
       let finalCrc = detection.crc;
       let isFrlgPlus = false;
 
-      if (detection.kind === "firered-v1.0") {
-        setStatusNote(
-          "Verified clean FireRed v1.0 (CRC32 DD88761C). Applying official FRLG-Plus 1.5.1 patch..."
+      if (patch && !original && detection.kind !== "firered-v1.0") {
+        throw new Error(
+          "This patch needs FireRed USA v1.0. Remove the patch to play another cartridge."
         );
-        const res = await fetch("/patches/frlgPlus.bps");
-        if (!res.ok) {
-          throw new Error("Could not load bundled frlgPlus.bps patch file.");
+      }
+      if (detection.kind === "firered-v1.0" && !original) {
+        if (!patch) {
+          // Wait for an explicit choice before changing the player's vault.
+          setPending(file);
+          setStatusNote(null);
+          return;
         }
-        const patchBytes = new Uint8Array(await res.arrayBuffer());
-        finalBytes = applyBpsPatch(sourceBytes, patchBytes);
+        finalBytes = applyBpsPatch(sourceBytes, patch);
         finalName = "Pokemon-FRLG-Plus-1.5.1";
         finalCrc = formatCrc32(FRLG_PLUS_151_CRC32);
         isFrlgPlus = true;
@@ -238,11 +272,19 @@ export default function FrlgConsoleRoute() {
         detection.kind === "leafgreen-v1.0"
       ) {
         setStatusNote(
-          `Loaded ${romFileName} (Pokemon LeafGreen, CRC32 ${detection.crc}) directly in mGBA and saved for auto-boot! Note: the optional FRLG+ 1.5.1 patch specifically requires FireRed USA v1.0 (CRC32 ${formatCrc32(FIRERED_V1_0_CRC32)}).`
+          `Loaded ${romFileName} (Pokemon LeafGreen, CRC32 ${
+            detection.crc
+          }) directly in mGBA and saved for auto-boot! Note: the optional FRLG+ 1.5.1 patch specifically requires FireRed USA v1.0 (CRC32 ${formatCrc32(
+            FIRERED_V1_0_CRC32
+          )}).`
         );
       } else if (detection.kind === "firered-v1.1") {
         setStatusNote(
-          `Loaded FireRed v1.1 (CRC32 ${detection.crc}) directly in mGBA and saved for auto-boot! Note: the FRLG+ 1.5.1 patch requires FireRed USA v1.0 (CRC32 ${formatCrc32(FIRERED_V1_0_CRC32)}).`
+          `Loaded FireRed v1.1 (CRC32 ${
+            detection.crc
+          }) directly in mGBA and saved for auto-boot! Note: the FRLG+ 1.5.1 patch requires FireRed USA v1.0 (CRC32 ${formatCrc32(
+            FIRERED_V1_0_CRC32
+          )}).`
         );
       } else {
         const label = detection.header.title
@@ -270,6 +312,8 @@ export default function FrlgConsoleRoute() {
         savedAt: Date.now(),
         bytes: finalBuffer,
       };
+      setPending(null);
+      setPatch(null);
       setStored(saved);
       const updatedAll = await listStoredCartridges();
       setVaultList(updatedAll.filter((c) => c.id !== "frlg_featured"));
@@ -281,6 +325,7 @@ export default function FrlgConsoleRoute() {
       });
     } catch (err) {
       sound.playError();
+      setStatusNote(null);
       setErrorMsg(
         err instanceof Error ? err.message : "Failed to load or patch GBA ROM."
       );
@@ -303,6 +348,8 @@ export default function FrlgConsoleRoute() {
 
   const handleEject = async () => {
     sound.playClick();
+    setPending(null);
+    setPatch(null);
     await clearStoredCartridge();
     setStored(null);
     setActiveRom(null);
@@ -325,7 +372,7 @@ export default function FrlgConsoleRoute() {
       <GameHeader
         emoji="🔥"
         title="FRLG+ 1.5.1 Handheld"
-        subtitle="Built-in mGBA WebAssembly console with automatic in-browser FireRed & LeafGreen+ v1.5.1 BPS patching."
+        subtitle="Play a local GBA cartridge with mGBA. Optionally choose your own FRLG+ patch."
         badge="Featured Favorite"
         controlsHint="Arrows • Z/X • A/S • Enter • Gamepad"
       />
@@ -333,6 +380,106 @@ export default function FrlgConsoleRoute() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Main 2027 Handheld Console Bezel */}
         <div className="lg:col-span-8">
+          <section
+            ref={patchPanel}
+            tabIndex={-1}
+            aria-labelledby="patch-heading"
+            className="mb-4 scroll-mt-20 rounded-2xl border border-emerald-400/25 bg-emerald-400/5 p-4 text-sm focus:outline-2 focus:outline-emerald-300"
+          >
+            <h2 id="patch-heading" className="font-bold text-emerald-200">
+              {pending ? "FireRed USA v1.0 ready" : "Optional FRLG+ patch"}
+            </h2>
+            <p className="mt-1 text-xs leading-5 text-slate-300" role="status">
+              {patch ? (
+                pending ? (
+                  "Patch verified. Apply it to your cartridge below."
+                ) : (
+                  "Patch verified. Choose your FireRed USA v1.0 cartridge below."
+                )
+              ) : (
+                <>
+                  Get <code>frlgPlus.bps</code> from{" "}
+                  <a
+                    href={PATCH_RELEASE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-emerald-200 underline underline-offset-2"
+                  >
+                    the author’s v1.5.1 release
+                  </a>{" "}
+                  and choose it here. Patching runs in your browser.
+                  {pending
+                    ? " Your existing save is unchanged."
+                    : " Already patched? Load your cartridge directly."}
+                </>
+              )}
+            </p>
+            <input
+              ref={patchInput}
+              type="file"
+              accept=".bps"
+              className="hidden"
+              aria-label="Local BPS patch"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void choosePatch(file);
+              }}
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={isPatching}
+                className="min-h-11 rounded-xl bg-emerald-300 px-4 text-xs font-bold text-slate-950 hover:bg-emerald-200 disabled:opacity-60"
+                onClick={() => {
+                  if (patch && pending) void handleRomFile(pending);
+                  else if (patch) {
+                    setPatch(null);
+                    setErrorMsg(null);
+                  } else patchInput.current?.click();
+                }}
+              >
+                {patch
+                  ? pending
+                    ? "Apply patch and play"
+                    : "Remove patch"
+                  : "Choose .bps file"}
+              </button>
+              {pending && (
+                <>
+                  <button
+                    type="button"
+                    disabled={isPatching}
+                    className="min-h-11 rounded-xl bg-white/10 px-3 text-xs font-semibold text-white"
+                    onClick={() => void handleRomFile(pending, true)}
+                  >
+                    Play original
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPatching}
+                    className="min-h-11 rounded-xl px-3 text-xs text-slate-300 hover:bg-white/10"
+                    onClick={() => {
+                      setPending(null);
+                      setPatch(null);
+                      setErrorMsg(null);
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </>
+              )}
+            </div>
+            {errorMsg && (
+              <p
+                role="alert"
+                className="mt-2 break-words text-xs text-rose-200"
+              >
+                {errorMsg}
+              </p>
+            )}
+          </section>
+
           <div
             ref={bezelRef}
             className="relative overflow-hidden rounded-[2rem] border border-rose-500/30 bg-gradient-to-b from-[#161428] via-[#0e0d1c] to-[#090814] p-4 shadow-[0_24px_70px_-16px_rgba(244,63,94,0.35)] sm:p-6"
@@ -381,6 +528,7 @@ export default function FrlgConsoleRoute() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
+                  disabled={isPatching}
                   title="Load a .gba or .zip cartridge"
                   className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-cyan-400/40 hover:text-white"
                 >
@@ -413,7 +561,11 @@ export default function FrlgConsoleRoute() {
             </div>
 
             {/* 3:2 GBA Screen Viewport */}
-            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border-4 border-black/80 bg-[#05050d] shadow-inner">
+            <div
+              className={`relative w-full overflow-hidden rounded-2xl border-4 border-black/80 bg-[#05050d] shadow-inner ${
+                activeRom ? "aspect-[3/2]" : "min-h-80"
+              }`}
+            >
               {activeRom ? (
                 <iframe
                   key={frameKey}
@@ -436,7 +588,7 @@ export default function FrlgConsoleRoute() {
                     const file = e.dataTransfer.files?.[0];
                     if (file) void handleRomFile(file);
                   }}
-                  className={`flex h-full w-full flex-col items-center justify-center p-6 text-center transition ${
+                  className={`flex min-h-80 w-full flex-col items-center justify-center p-4 text-center transition sm:p-6 ${
                     isDragging
                       ? "bg-rose-500/20 ring-2 ring-inset ring-rose-400"
                       : "bg-[radial-gradient(circle_at_50%_30%,rgba(244,63,94,0.16),rgba(16,185,129,0.08)_45%,#06060f_85%)]"
@@ -466,7 +618,8 @@ export default function FrlgConsoleRoute() {
                         <strong className="text-emerald-300">
                           {stored.name}
                         </strong>{" "}
-                        is cached locally in your browser with SRAM saves intact.
+                        is cached locally in your browser with SRAM saves
+                        intact.
                       </p>
                       <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                         <button
@@ -497,18 +650,9 @@ export default function FrlgConsoleRoute() {
                   ) : (
                     <>
                       <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
-                        Drop any personal{" "}
+                        Select a personal{" "}
                         <strong className="text-white">.gba or .zip</strong>{" "}
-                        cartridge once and it will cache privately in your
-                        browser and auto-play on future visits. Clean{" "}
-                        <strong className="text-emerald-300">
-                          FireRed USA v1.0
-                        </strong>{" "}
-                        ROMs automatically patch with{" "}
-                        <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono-num text-emerald-300">
-                          frlgPlus.bps
-                        </code>
-                        .
+                        cartridge. Your browser remembers it for future visits.
                       </p>
 
                       <button
@@ -583,13 +727,6 @@ export default function FrlgConsoleRoute() {
               <span>{statusNote}</span>
             </div>
           )}
-          {errorMsg && (
-            <div className="mt-3 flex items-center gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-200">
-              <Info className="h-4 w-4 shrink-0 text-rose-400" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
           {vaultList.length > 1 && (
             <div className="glass-panel mt-4 rounded-2xl p-4">
               <div className="text-xs font-bold tracking-wider text-slate-300 uppercase">
@@ -686,9 +823,9 @@ export default function FrlgConsoleRoute() {
               ))}
             </div>
             <div className="mt-3 text-[11px] text-slate-500">
-              Patch credit: Deokishisu&apos;s open-source{" "}
+              Patch by Deokishisu for{" "}
               <a
-                href="https://github.com/Deokishisu/FRLG-Plus"
+                href={PATCH_RELEASE}
                 target="_blank"
                 rel="noreferrer"
                 className="text-emerald-300 underline hover:text-emerald-200"

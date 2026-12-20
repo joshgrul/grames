@@ -1,6 +1,6 @@
 /**
  * Pure TypeScript Beat BPS1 patcher with IEEE 802.3 CRC32 verification.
- * Specification: https://github.com/blakesmith/rompatcher/blob/master/bps_spec.md
+ * Specification: https://github.com/Sir-Walrus/Flips/blob/master/bps_spec.md
  */
 
 export const FIRERED_V1_0_CRC32 = 0xdd88761c;

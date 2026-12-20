@@ -61,9 +61,9 @@ export const GAMES: GameMeta[] = [
     id: "homebrew",
     path: "/homebrew",
     title: "GBA Homebrew Arcade",
-    tagline: "10 built-in open-source GBA games + speed & save mods",
+    tagline: "10 GBA homebrew games with speed controls and saves",
     description:
-      "Play 10 bundled open-source Game Boy Advance games immediately with zero uploads. Speed up to 8×, slow motion, real-time rewind, CRT shaders, cheat mods, and auto-resume save states.",
+      "Play 10 Game Boy Advance homebrew games immediately with zero uploads. Speed up to 8×, slow motion, real-time rewind, CRT shaders, cheat mods, and auto-resume save states.",
     category: "Emulator",
     badge: "New 2027",
     emoji: "🕹️",
@@ -91,7 +91,7 @@ export const GAMES: GameMeta[] = [
     id: "frlg",
     path: "/frlg",
     title: "FRLG+ 1.5.1 Handheld",
-    tagline: "Built-in mGBA console + auto BPS patcher",
+    tagline: "mGBA console with optional local patching",
     description:
       "Play Pokemon FireRed & LeafGreen+ v1.5.1 right in your browser with local save states, SRAM battery saves, fast-forward, and gamepad support.",
     category: "Emulator",
@@ -100,7 +100,7 @@ export const GAMES: GameMeta[] = [
     gradient: "from-rose-600/35 via-orange-600/20 to-emerald-600/25",
     accent: "text-rose-200 border-rose-500/40 bg-rose-500/15",
     controls: "Arrows / Z / X / Gamepad",
-    modes: ["mGBA Core", "Auto BPS Patch", "Save States"],
+    modes: ["mGBA Core", "Local BPS Patch", "Save States"],
   },
   {
     id: "memory",
