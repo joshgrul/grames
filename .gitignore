@@ -7,6 +7,7 @@
 
 # Generated from scripts/classics/archives.json
 /public/classics/*/
+*.swf
 
 # Personal cartridge files and patch inputs must stay outside the public site
 *.bps

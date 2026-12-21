@@ -1,11 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { runInNewContext } from "node:vm";
+import { unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import {
   CLASSIC_GAMES,
+  CLASSIC_GENRES,
+  FLASH_GAMES,
+  OPEN_SOURCE_GAMES,
   filterClassicGames,
   getClassicGameById,
+  getHostedCoolmathId,
   searchKey,
 } from "~/data/classic-games";
 import {
@@ -20,6 +26,11 @@ import {
   COOLMATH_LISTING_COUNT,
 } from "~/data/coolmath-featured";
 import archives from "../scripts/classics/archives.json";
+import flipline from "../scripts/classics/flipline-games.json";
+import gamesbutler from "../scripts/classics/gamesbutler-games.json";
+import notdoppler from "../scripts/classics/notdoppler-games.json";
+
+const flashDownloads = [...flipline, ...gamesbutler, ...notdoppler];
 
 describe("Classics directory", () => {
   it("uses distinct official destinations and finds familiar spellings", () => {
@@ -72,7 +83,7 @@ describe("Classics directory", () => {
       a.url.startsWith("https://codeload.github.com/"),
     );
     expect(sources.map(([id]) => id).sort()).toEqual(
-      CLASSIC_GAMES.map((g) => g.id).sort(),
+      OPEN_SOURCE_GAMES.map((g) => g.id).sort(),
     );
     for (const [, archive] of sources)
       expect(archive.url).toMatch(/\/zip\/[a-f0-9]{40}$/);
@@ -81,12 +92,37 @@ describe("Classics directory", () => {
       expect(archive.url.startsWith("https://")).toBe(true);
     }
     const names = fs.readFileSync("public/classics/LICENSES.md", "utf8");
-    for (const game of CLASSIC_GAMES) {
+    for (const game of OPEN_SOURCE_GAMES) {
       expect(names).toContain(game.sourceUrl + "/tree/");
       const html = fs.readFileSync("public" + game.entryPath, "utf8");
       expect(html).toContain('data-game="' + game.id + '"');
       expect(html).not.toMatch(/<script[^>]+src=['"](?:https?:)?\/\//i);
     }
+  });
+
+  it("lists every authorized Flash title once and serves the runtime", () => {
+    expect(FLASH_GAMES.map((game) => game.id)).toEqual(flashDownloads.map((game) => game.id));
+    expect(new Set(CLASSIC_GAMES.map((game) => game.id)).size).toBe(CLASSIC_GAMES.length);
+    expect(fs.existsSync("public/classics/ruffle/ruffle.js")).toBe(true);
+  });
+
+  it.each(flashDownloads)("serves $title unchanged", (game) => {
+      const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+      const archive = fs.readFileSync(`node_modules/.cache/grames-classics/${game.sha256}`);
+      expect(digest(archive)).toBe(game.sha256);
+      const original = unzipSync(archive, { filter: ({ name }) => name === game.swf })[game.swf];
+      const served = fs.readFileSync(`public/classics/${game.id}/game.swf`);
+      expect(digest(served)).toBe(digest(original));
+      expect(CLASSIC_GENRES).toContain(game.genre);
+      const html = fs.readFileSync(`public/classics/${game.id}/index.html`, "utf8");
+      expect(html).toContain(`data-game="${game.id}"`);
+      expect(html).toContain("/classics/ruffle/ruffle.js");
+      expect(html).toContain(`data-allow-links="${!flipline.some(({ id }) => id === game.id)}"`);
+      if (game.coolmathSlug) {
+        const url = `https://www.coolmathgames.com/0-${game.coolmathSlug}`;
+        expect(COOLMATH_GAMES.some((entry) => entry.url === url)).toBe(true);
+        expect(getHostedCoolmathId(url)).toBe(game.id);
+      }
   });
 });
 
@@ -149,8 +185,7 @@ describe("Game storage isolation", () => {
 
 describe("2010s Web Classics", () => {
   it("bundles all 19 open-source 2010s games with bridge script, licenses, local assets, and zero http:// mixed content", () => {
-    expect(CLASSIC_GAMES).toHaveLength(19);
-    expect(new Set(CLASSIC_GAMES.map((g) => g.id)).size).toBe(19);
+    expect(OPEN_SOURCE_GAMES).toHaveLength(19);
     expect(fs.existsSync(path.resolve("public/classics/LICENSES.md"))).toBe(
       true,
     );
@@ -158,7 +193,7 @@ describe("2010s Web Classics", () => {
       fs.existsSync(path.resolve("public/classics/grames-bridge.js")),
     ).toBe(true);
 
-    for (const game of CLASSIC_GAMES) {
+    for (const game of OPEN_SOURCE_GAMES) {
       expect(game.year).toBeGreaterThanOrEqual(2010);
       expect(game.year).toBeLessThanOrEqual(2019);
       expect(getClassicGameById(game.id)?.title).toBe(game.title);
@@ -203,7 +238,7 @@ describe("2010s Web Classics", () => {
   });
 
   it("filters 2010s classics by genre and search query accurately", () => {
-    expect(filterClassicGames("All", "")).toHaveLength(19);
+    expect(filterClassicGames("All", "")).toHaveLength(CLASSIC_GAMES.length);
     const logic = filterClassicGames("Logic & Math", "");
     expect(logic.length).toBeGreaterThanOrEqual(5);
     expect(logic.every((g) => g.genre === "Logic & Math")).toBe(true);

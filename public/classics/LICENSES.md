@@ -1,6 +1,22 @@
 # GRames Web Classics
 
-These are independent game projects. The Coolmath directory links to the original site and is separate from this collection. GRames does not claim authorship of these games. A game's title below links to the upstream revision and its license links to the notice served alongside the game.
+These are independent game projects. GRames does not claim authorship of these games. The Coolmath directory links to official pages and shows a Play here link where GRames has a local edition.
+
+## Publisher-authorized Flash games
+
+The original Flash game files are served byte for byte from the publisher downloads. Players can use them for free in the browser. The files remain under their publishers’ and developers’ rights. Game files are generated for website hosting and are excluded from the public source repository.
+
+| Publisher | Hosting permission | Game files and author credits |
+| --- | --- | --- |
+| Flipline Studios | [Webmaster downloads](https://www.flipline.com/freegames.html) and [terms](https://www.flipline.com/terms.html) | [Flipline game manifest](https://github.com/joshgrul/grames/blob/master/scripts/classics/flipline-games.json) |
+| GamesButler | [Webmaster downloads](https://www.gamesbutler.com/webmasters/) | [GamesButler game manifest](https://github.com/joshgrul/grames/blob/master/scripts/classics/gamesbutler-games.json) |
+| Not Doppler | [Webmaster downloads](https://www.notdoppler.com/webmasters.php) and [agreement](https://www.notdoppler.com/webmasters-agreement.php) | [Not Doppler game manifest](https://github.com/joshgrul/grames/blob/master/scripts/classics/notdoppler-games.json) |
+
+The Flash Arcade uses [Ruffle](https://github.com/ruffle-rs/ruffle), available under [MIT](./ruffle/LICENSE_MIT) or [Apache 2.0](./ruffle/LICENSE_APACHE). GRames hosts the player. Ruffle may load a legacy text-layout runtime from its own CDN for games that require one.
+
+## Open-source browser games
+
+A title below links to the upstream revision. Its license links to the notice served alongside the game.
 
 | Source | Authors | License |
 | --- | --- | --- |

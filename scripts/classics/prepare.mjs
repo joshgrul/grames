@@ -1,7 +1,7 @@
 // Rebuild the licensed games from pinned releases. Nothing from Coolmath is downloaded here.
 // Keep dependency downloads out of the player's browser and never run upstream build scripts.
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { unzipSync } from "fflate";
@@ -13,8 +13,7 @@ const cache = "node_modules/.cache/grames-classics";
 const output = "public/classics";
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-async function download(name) {
-  const { url, sha256 } = manifest[name];
+async function download(name, { url, sha256 } = manifest[name]) {
   const file = join(cache, sha256);
   const hit = await readFile(file).catch(() => null);
   if (hit && sha(hit) === sha256) return hit;
@@ -36,6 +35,52 @@ async function download(name) {
     );
   await writeFile(file, bytes);
   return bytes;
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]);
+}
+
+async function prepareFlashGame(game, allowLinks) {
+  const bytes = await download(game.id, game);
+  const swf = game.swf ? unzipSync(bytes, {
+    filter: ({ name }) => name === game.swf,
+  })[game.swf] : bytes;
+  if (!swf || !/^[CFZ]WS$/.test(Buffer.from(swf.subarray(0, 3)).toString())) {
+    throw new Error(`Invalid or missing Flash file for ${game.id}`);
+  }
+
+  const dir = join(output, game.id);
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, "game.swf"), swf);
+  await writeFile(join(dir, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.ruffle.rs/pub/swz/; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>${escapeHtml(game.title)}</title>
+<link rel="stylesheet" href="/classics/flash-player.css">
+<script src="/classics/grames-bridge.js" data-game="${escapeHtml(game.id)}"></script>
+<script defer src="/classics/ruffle/ruffle.js"></script>
+<script defer src="/classics/flash-player.js"></script>
+</head>
+<body><main id="flash-stage" data-allow-links="${allowLinks}" aria-label="${escapeHtml(game.title)}"></main></body>
+</html>`);
+}
+
+async function prepareRuffle() {
+  const source = "node_modules/@ruffle-rs/ruffle";
+  const dest = join(output, "ruffle");
+  await mkdir(dest, { recursive: true });
+  for (const name of await readdir(source)) {
+    if (/^(LICENSE_|ruffle\.js$)|\.wasm$/.test(name)) {
+      await copyFile(join(source, name), join(dest, name));
+    }
+  }
 }
 
 // Exclude authoring files, unused alternate builds and third-party fonts or sound
@@ -281,9 +326,28 @@ const games = Object.keys(manifest).filter((key) =>
   manifest[key].url.startsWith("https://codeload.github.com/")
 );
 const queue = games.slice();
+const flipline = JSON.parse(
+  await readFile(new URL("flipline-games.json", import.meta.url), "utf8"),
+);
+const gamesbutler = JSON.parse(
+  await readFile(new URL("gamesbutler-games.json", import.meta.url), "utf8"),
+);
+const notdoppler = JSON.parse(
+  await readFile(new URL("notdoppler-games.json", import.meta.url), "utf8"),
+);
+const flash = [
+  ...flipline.map((game) => ({ game, allowLinks: false })),
+  ...[...gamesbutler, ...notdoppler].map((game) => ({ game, allowLinks: true })),
+];
+const flashCount = flash.length;
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     while (queue.length) await prepare(queue.shift());
+    while (flash.length) {
+      const { game, allowLinks } = flash.shift();
+      await prepareFlashGame(game, allowLinks);
+    }
   })
 );
-console.log(`Prepared ${games.length} games from verified archives.`);
+await prepareRuffle();
+console.log(`Prepared ${games.length + flashCount} games from verified downloads.`);

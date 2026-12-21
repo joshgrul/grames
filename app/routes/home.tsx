@@ -22,7 +22,7 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
-import { CLASSIC_GAMES, getPlayedClassicIds } from "~/data/classic-games";
+import { CLASSIC_GAMES, FLASH_SHELF_PATH, getPlayedClassicIds } from "~/data/classic-games";
 import {
   COOLMATH_DIRECTORY_PATH,
   COOLMATH_FEATURED,
@@ -48,7 +48,7 @@ export function meta() {
   return buildPageMeta({
     title: "GRames 2027 | Browser Arcade & Coolmath Games Directory",
     description:
-      "Play GRames originals, open-source web classics and GBA homebrew. Browse official Coolmath Games links by genre, from Bloxorz and Run 3 to new favorites.",
+      "Play Papa’s games, open-source web classics, GRames originals and GBA homebrew. Browse official Coolmath Games links by genre.",
     path: "/",
     keywords:
       "GRames, browser arcade, browser games, Coolmath Games directory, 2010s web games, Comet Courier, GRames Aim Trainer, GBA homebrew",
@@ -66,6 +66,22 @@ const genres = [
 ];
 
 const featuredTiles = [
+  {
+    title: "Papa's Freezeria",
+    path: `${FLASH_SHELF_PATH}&game=papas-freezeria`,
+    category: "Flash · Restaurant",
+    icon: Sparkles,
+    color: "rose",
+    art: "stars",
+  },
+  {
+    title: "Jacksmith",
+    path: `${FLASH_SHELF_PATH}&game=jacksmith`,
+    category: "Flash · Strategy",
+    icon: Flag,
+    color: "amber",
+    art: "blocks",
+  },
   {
     title: "Neon 2048",
     path: "/2048",
@@ -194,6 +210,9 @@ export default function Home() {
             >
               Play on GRames <ArrowDown aria-hidden="true" />
             </a>
+            <Link to={FLASH_SHELF_PATH} className="arcade-button arcade-button-secondary">
+              Flash Arcade <ArrowRight aria-hidden="true" />
+            </Link>
             <Link
               to={COOLMATH_DIRECTORY_PATH}
               className="arcade-button arcade-button-secondary"

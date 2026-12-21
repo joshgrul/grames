@@ -1,0 +1,12 @@
+html, body, #flash-stage {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #0a0913;
+}
+
+ruffle-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -19,6 +19,7 @@
   "dependencies": {
     "@react-router/node": "^7.5.0",
     "@react-router/serve": "^7.5.0",
+    "@ruffle-rs/ruffle": "0.8.0",
     "isbot": "^5.1.17",
     "lucide-react": "^1.91.0",
     "react": "^19.0.0",

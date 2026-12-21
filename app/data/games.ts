@@ -75,7 +75,7 @@ export const GAMES: GameMeta[] = [
   {
     id: "classics",
     path: "/classics",
-    title: "2010s Web Classics",
+    title: "Web Classics",
     tagline: "Open-source games and a Coolmath directory",
     description:
       "Play 2048, Hextris and more on GRames. Browse the separate A-Z directory of official Coolmath game pages.",

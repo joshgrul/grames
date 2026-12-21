@@ -1,3 +1,7 @@
+import fliplineGames from "../../scripts/classics/flipline-games.json";
+import gamesbutlerGames from "../../scripts/classics/gamesbutler-games.json";
+import notdopplerGames from "../../scripts/classics/notdoppler-games.json";
+
 export type ClassicGenre =
   | "All"
   | "Logic & Math"
@@ -9,7 +13,7 @@ export type ClassicGenre =
 export interface ClassicGameEntry {
   id: string;
   title: string;
-  year: number;
+  year: number | null;
   creator: string;
   genre: Exclude<ClassicGenre, "All">;
   license: string;
@@ -20,6 +24,9 @@ export interface ClassicGameEntry {
   description: string;
   controls: string;
   touchFriendly: boolean;
+  flash?: boolean;
+  allowGameLinks?: boolean;
+  coolmathSlug?: string | null;
 }
 
 export const CLASSIC_GENRES: ClassicGenre[] = [
@@ -40,7 +47,49 @@ export const CLASSIC_GENRE_KEYS: Record<ClassicGenre, string> = {
   "Racing & Action": "racing",
 };
 
-export const CLASSIC_GAMES: ClassicGameEntry[] = [
+export const FLASH_SHELF_PATH = "/classics?shelf=flash";
+type FlashMetadata = Pick<ClassicGameEntry,
+  "id" | "title" | "year" | "creator" | "description" | "controls" | "touchFriendly" | "coolmathSlug"
+> & { genre: string };
+
+function hostedFlash(games: FlashMetadata[], sourceUrl: string, allowGameLinks = false) {
+  return games.map((game): ClassicGameEntry => ({
+    id: game.id,
+    title: game.title,
+    year: game.year,
+    creator: game.creator,
+    genre: game.genre as ClassicGameEntry["genre"],
+    license: "Website hosting permission",
+    sourceUrl,
+    entryPath: `/classics/${game.id}/index.html`,
+    emoji: game.title.startsWith("Papa's") ? "🍽️" : "🕹️",
+    accentColor: game.title.startsWith("Papa's") ? "#fbbf24" : "#38bdf8",
+    description: game.description,
+    controls: game.controls,
+    touchFriendly: game.touchFriendly,
+    flash: true,
+    allowGameLinks,
+    coolmathSlug: game.coolmathSlug,
+  }));
+}
+
+export const FLASH_GAMES = [
+  ...hostedFlash(fliplineGames, "https://www.flipline.com/freegames.html"),
+  ...hostedFlash(gamesbutlerGames, "https://www.gamesbutler.com/webmasters/", true),
+  ...hostedFlash(notdopplerGames, "https://www.notdoppler.com/webmasters.php", true),
+];
+
+const hostedCoolmath = new Map(
+  FLASH_GAMES.flatMap(({ coolmathSlug, id }) =>
+    coolmathSlug ? [[`https://www.coolmathgames.com/0-${coolmathSlug}`, id]] : [],
+  ),
+);
+
+export function getHostedCoolmathId(url: string) {
+  return hostedCoolmath.get(url);
+}
+
+export const OPEN_SOURCE_GAMES: ClassicGameEntry[] = [
   {
     id: "2048-classic",
     title: "2048",
@@ -354,6 +403,8 @@ export const CLASSIC_GAMES: ClassicGameEntry[] = [
   },
 ];
 
+export const CLASSIC_GAMES = [...FLASH_GAMES, ...OPEN_SOURCE_GAMES];
+
 export function searchKey(text: string) {
   return text
     .toLowerCase()
@@ -374,7 +425,7 @@ export function filterClassicGames(genre: ClassicGenre, query: string) {
         game.title,
         game.creator,
         game.genre,
-        String(game.year),
+        game.year?.toString() ?? "",
         game.id,
         game.id === "2584" ? "2048 Fibonacci" : "",
       ].some((value) => searchKey(value).includes(q))

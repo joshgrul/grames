@@ -74,7 +74,7 @@ export function buildHomeJsonLd(): Record<string, unknown> {
         alternateName: ["GRames", "Grames Arcade"],
         url: `${SITE_URL}/`,
         description:
-          "Play Comet Courier and other GRames games, 19 open-source web classics, a 3D aim trainer and 10 GBA homebrew cartridges. Explore a separate A-Z directory of official Coolmath Games links.",
+          "Play Papa’s games, open-source web classics, GRames originals and 10 GBA homebrew cartridges. Explore an A-Z directory of official Coolmath Games links.",
         inLanguage: "en-US",
         author: {
           "@type": "Person",

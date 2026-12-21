@@ -57,7 +57,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: "classics_time_traveler",
     title: "Computer Lab Legend",
-    description: "Launch a built-in game from the 2010s collection.",
+    description: "Launch a built-in game from the Web Classics collection.",
     icon: "🖥️",
     gameId: "classics",
   },

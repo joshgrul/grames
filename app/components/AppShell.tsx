@@ -278,7 +278,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               GBA Homebrew
             </Link>
             <Link to="/classics" className="hover:text-slate-300 transition">
-              2010s Classics
+              Web Classics
             </Link>
             <Link to="/stats" className="hover:text-slate-300 transition">
               Trophy Cabinet

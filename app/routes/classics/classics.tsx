@@ -24,8 +24,11 @@ import {
   CLASSIC_GAMES,
   CLASSIC_GENRE_KEYS,
   CLASSIC_GENRES,
+  FLASH_GAMES,
+  FLASH_SHELF_PATH,
   filterClassicGames,
   getClassicGameById,
+  getHostedCoolmathId,
   getPlayedClassicIds,
   markClassicPlayed,
   searchKey,
@@ -51,9 +54,9 @@ import "./classics.css";
 
 export function meta() {
   return buildPageMeta({
-    title: "2010s Web Classics | GRames",
+    title: "Web Classics | GRames",
     description:
-      "Play 2048, Hextris and more open-source browser games. Browse the full public A-Z listing of official Coolmath Games links.",
+      "Play Papa’s restaurant games, Jacksmith, 2048 and more web classics on GRames. Browse the official Coolmath Games directory.",
     path: "/classics",
   });
 }
@@ -97,12 +100,38 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
   }
 
   useEffect(() => sound.subscribe(() => setMuted(!sound.isEnabled())), []);
-  useEffect(syncAudio, [muted]);
+  useEffect(syncAudio, [muted, status]);
+
+  useEffect(() => {
+    if (!game.flash) return;
+    function handleFlashStatus(event: MessageEvent) {
+      if (
+        event.origin !== location.origin ||
+        event.source !== frame.current?.contentWindow ||
+        event.data?.type !== "grames-flash-status"
+      ) return;
+      if (event.data.status === "ready" || event.data.status === "error") {
+        setStatus(event.data.status);
+      }
+    }
+    window.addEventListener("message", handleFlashStatus);
+    return () => window.removeEventListener("message", handleFlashStatus);
+  }, [game.flash]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    frame.current?.focus({ preventScroll: true });
+    if (!counted.current) {
+      counted.current = true;
+      markClassicPlayed(game.id);
+      recordGamePlay("classics");
+    }
+  }, [game.id, status]);
 
   useEffect(() => {
     const stage = screen.current!;
     const iframe = frame.current!;
-    const [minWidth, minHeight] = minimumSize[game.id] ?? [300, 360];
+    const [minWidth, minHeight] = game.flash ? [1, 1] : minimumSize[game.id] ?? [300, 360];
     const observer = new ResizeObserver(
       ([
         {
@@ -121,13 +150,13 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
     observer.observe(stage);
     const timer = window.setTimeout(
       () => setStatus((s) => (s === "loading" ? "error" : s)),
-      25000,
+      game.flash ? 60000 : 25000,
     );
     return () => {
       observer.disconnect();
       clearTimeout(timer);
     };
-  }, [game.id, reload]);
+  }, [game.flash, game.id, reload]);
 
   useEffect(() => {
     const change = () =>
@@ -169,13 +198,11 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
       setStatus("error");
       return;
     }
-    setStatus("ready");
-    syncAudio();
-    frame.current?.focus({ preventScroll: true });
-    if (!counted.current) {
-      counted.current = true;
-      markClassicPlayed(game.id);
-      recordGamePlay("classics");
+    if (game.flash) {
+      const current = doc.documentElement.dataset.flashStatus;
+      if (current === "ready" || current === "error") setStatus(current);
+    } else {
+      setStatus("ready");
     }
   }
 
@@ -183,11 +210,7 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
     <div className="classics">
       <div className="cabinet" ref={shell} data-expanded={expanded}>
         <div className="controls">
-          <Link
-            to={back}
-            aria-label="Back to classics"
-            title="Back to classics"
-          >
+          <Link to={back} aria-label="Back to classics" title="Back to classics">
             <ArrowLeft />
           </Link>
           <h1 className="font-display truncate font-bold">{game.title}</h1>
@@ -228,35 +251,30 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
             ref={frame}
             title={game.title}
             src={source}
-            sandbox="allow-scripts allow-same-origin allow-modals"
+            sandbox={game.allowGameLinks
+              ? "allow-scripts allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
+              : "allow-scripts allow-same-origin allow-modals"}
+            allow={game.flash ? "autoplay" : undefined}
             referrerPolicy="no-referrer"
             onLoad={loaded}
             onError={() => setStatus("error")}
           />
-          {status !== "ready" && (
-            <div className="load-state" role="status">
-              {status === "loading" ? (
-                "Loading " + game.title + "…"
-              ) : (
-                <>
-                  The game couldn’t load. Try Reload or{" "}
-                  <a href={game.sourceUrl} target="_blank" rel="noreferrer">
-                    visit the creator
-                  </a>
-                  .
-                </>
-              )}
-            </div>
-          )}
         </div>
         <div className="instructions">
           {game.touchFriendly ? <Smartphone /> : <Keyboard />}
-          <p>{game.controls}</p>
+          <p role="status">
+            {status === "loading" ? `Loading ${game.title}…` : status === "error" ? (
+              <>
+                The game couldn’t load. Try Reload or{" "}
+                <a href={game.sourceUrl} target="_blank" rel="noreferrer">visit the game source</a>.
+              </>
+            ) : game.controls}
+          </p>
         </div>
       </div>
       <div className="credits">
         <span>
-          {game.creator} · {game.year}
+          {game.creator}{game.year ? ` · ${game.year}` : ""}
         </span>
         <a href={game.sourceUrl} target="_blank" rel="noreferrer">
           Source <ArrowUpRight />
@@ -298,23 +316,32 @@ function CoolmathLinks({
 }) {
   return (
     <ul className="destinations">
-      {games.map(({ url, title, availability }) => (
-        <li key={url}>
-          <a href={url} target="_blank" rel="noopener noreferrer">
-            <span>
-              {title}
-              {availability === "unavailable" && (
-                <small>Marked unavailable on Coolmath</small>
-              )}
-            </span>
-            <ArrowUpRight aria-hidden="true" />
-            <span className="sr-only">
-              {" "}
-              on Coolmath Games, opens in a new tab
-            </span>
-          </a>
-        </li>
-      ))}
+      {games.map(({ url, title, availability }) => {
+        const hosted = getHostedCoolmathId(url);
+        return (
+          <li key={url}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              <span>
+                {title}
+                {availability === "unavailable" && (
+                  <small>Marked unavailable on Coolmath</small>
+                )}
+              </span>
+              <ArrowUpRight aria-hidden="true" />
+              <span className="sr-only">on Coolmath Games, opens in a new tab</span>
+            </a>
+            {hosted && (
+              <Link
+                className="hosted-link"
+                to={`${FLASH_SHELF_PATH}&game=${hosted}`}
+                aria-label={`Play ${title} on GRames`}
+              >
+                Play here <Play aria-hidden="true" />
+              </Link>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -331,6 +358,7 @@ export default function Classics() {
   const focusResults = useRef(false);
   const selected = mounted && getClassicGameById(params.get("game") ?? "");
   const directory = mounted && params.get("shelf") === "coolmath";
+  const flashShelf = mounted && params.get("shelf") === "flash";
   const savedQuery = params.get("q") ?? "";
   const query = directory ? directorySearch : localQuery;
   const genre =
@@ -372,13 +400,13 @@ export default function Classics() {
       <Player
         key={selected.id}
         game={selected}
-        back={directory ? allLinks : browse}
+        back={directory ? allLinks : flashShelf ? FLASH_SHELF_PATH : browse}
       />
     );
 
   const key = searchKey(query);
   const titles = filterClassicGames(genre, query).filter(
-    (game) => !touch || game.touchFriendly,
+    (game) => (!touch || game.touchFriendly) && (!flashShelf || game.flash),
   );
   const matches = indexedCoolmath.filter(
     (game) =>
@@ -398,12 +426,16 @@ export default function Classics() {
     : key
       ? matches.slice(0, COOLMATH_FEATURED.length)
       : COOLMATH_FEATURED;
-  const previous = getClassicGameById(recent[0] ?? "");
+  const previous = getClassicGameById(
+    recent.find((id) => !flashShelf || getClassicGameById(id)?.flash) ?? "",
+  );
   function playLink(id: string) {
     const search = new URLSearchParams({ game: id });
     if (directory) {
       search.set("shelf", "coolmath");
       if (query) search.set("q", query);
+    } else if (flashShelf) {
+      search.set("shelf", "flash");
     }
     return browse + "?" + search;
   }
@@ -431,7 +463,7 @@ export default function Classics() {
     setLocalQuery("");
     setDirectorySearch("");
     setTouch(false);
-    setParams(directory ? { shelf: "coolmath" } : {}, {
+    setParams(directory ? { shelf: "coolmath" } : flashShelf ? { shelf: "flash" } : {}, {
       preventScrollReset: true,
     });
   }
@@ -455,7 +487,7 @@ export default function Classics() {
         )}
       </div>
       <p>
-        These links open official game pages on Coolmath Games in a new tab.
+        Game titles open Coolmath in a new tab. Look for Play here to use the GRames version.
       </p>
       {directory && (
         <>
@@ -556,15 +588,17 @@ export default function Classics() {
             <>
               Coolmath <span>Game Links</span>
             </>
+          ) : flashShelf ? (
+            <>Flash <span>Arcade</span></>
           ) : (
             <>
-              2010s <span>Web Classics</span>
+              Web <span>Classics</span>
             </>
           )}
         </h1>
         <p>
-          {directory
-            ? "Find a title by name, genre or first letter."
+          {directory ? "Find a title by name, genre or first letter."
+            : flashShelf ? "Play publisher-authorized Flash games in your browser."
             : "Revisit a school favorite or pick a new game for the last five minutes of class."}
         </p>
         <form
@@ -617,9 +651,15 @@ export default function Classics() {
             setLocalQuery("");
             setTouch(false);
           }}
-          aria-current={!directory ? "page" : undefined}
+          aria-current={!directory && !flashShelf ? "page" : undefined}
         >
           Play here <b>{CLASSIC_GAMES.length}</b>
+        </Link>
+        <Link to={FLASH_SHELF_PATH} onClick={() => {
+          setLocalQuery("");
+          setTouch(false);
+        }} aria-current={flashShelf ? "page" : undefined}>
+          Flash <b>{FLASH_GAMES.length}</b>
         </Link>
         <Link
           to={COOLMATH_DIRECTORY_PATH}
@@ -702,7 +742,7 @@ export default function Classics() {
                   >
                     <div className="game-type">
                       <span>{game.genre}</span>
-                      <time>{game.year}</time>
+                      {game.year && <time>{game.year}</time>}
                     </div>
                     <div className="card-title">
                       <span aria-hidden="true">{game.emoji}</span>
@@ -737,7 +777,7 @@ export default function Classics() {
           )}
         </section>
       )}
-      {!directory && coolmath}
+      {!directory && !flashShelf && coolmath}
       <div className="credits">
         <a href="/classics/LICENSES.md" target="_blank" rel="noreferrer">
           Game credits and licenses

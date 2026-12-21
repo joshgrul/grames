@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2026-12-21 · Hosted Flash Arcade
+
+- Added original Flash games from Flipline Studios, GamesButler and Not Doppler under their website hosting grants. Play Papa's restaurant games, Jacksmith, Duck Life 4, Factory Balls 3 and more directly on GRames.
+- Added local play links beside matching Coolmath listings. The official external destinations remain available.
+- Serve the Ruffle player and original game files from GRames. Keep published game files out of the source repository and verify downloads against pinned checksums.
+
 ## 2026-12-21 · Browser arcade and Coolmath directory
 
 - Redesigned the homepage with a featured game, compact game tiles, genre shortcuts and separate links for play on GRames and external games.
