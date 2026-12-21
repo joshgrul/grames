@@ -78,7 +78,7 @@ export const GAMES: GameMeta[] = [
     title: "2010s Web Classics",
     tagline: "Open-source games and a Coolmath directory",
     description:
-      "Play 2048, Hextris and more on GRames. Find Run 3, Bloxorz and other favorites on their official Coolmath pages.",
+      "Play 2048, Hextris and more on GRames. Browse the separate A-Z directory of official Coolmath game pages.",
     category: "Classics",
     badge: "New 2027",
     emoji: "🖥️",
@@ -86,6 +86,21 @@ export const GAMES: GameMeta[] = [
     accent: "text-amber-200 border-amber-400/45 bg-amber-500/15",
     controls: "Touch, mouse or keyboard by game",
     modes: ["0h h1 & 0h n0", "Hextris & ONOFF", "A Dark Room", "2048 & Fibonacci"],
+  },
+  {
+    id: "comet-courier",
+    path: "/comet-courier",
+    title: "Comet Courier",
+    tagline: "Plot a route through moving comets",
+    description:
+      "Pick up cargo and deliver it across three turn-based space routes. Dodge comet trails and beat your fewest moves.",
+    category: "Strategy",
+    badge: "New 2027",
+    emoji: "🚀",
+    gradient: "from-fuchsia-500/35 via-violet-600/25 to-indigo-700/25",
+    accent: "text-fuchsia-200 border-fuchsia-400/45 bg-fuchsia-500/15",
+    controls: "Arrow keys / WASD / touch",
+    modes: ["Three routes", "Fewest moves"],
   },
   {
     id: "frlg",

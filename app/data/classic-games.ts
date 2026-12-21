@@ -31,6 +31,15 @@ export const CLASSIC_GENRES: ClassicGenre[] = [
   "Racing & Action",
 ];
 
+export const CLASSIC_GENRE_KEYS: Record<ClassicGenre, string> = {
+  All: "",
+  "Logic & Math": "puzzle",
+  "Platformer & 3D Maze": "adventure",
+  "Arcade & Skill": "arcade",
+  "Idle & Strategy": "strategy",
+  "Racing & Action": "racing",
+};
+
 export const CLASSIC_GAMES: ClassicGameEntry[] = [
   {
     id: "2048-classic",

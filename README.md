@@ -17,9 +17,9 @@ GRames is open source. The MIT license covers the original project code. See [cr
 | Collection | Try it |
 | --- | --- |
 | Arcade | [Memory Flip](https://grames.jogr.tech/memory), [Flag Blitz](https://grames.jogr.tech/flaggame), [Country Silhouette](https://grames.jogr.tech/country) and [Simon Pulse](https://grames.jogr.tech/simon) |
-| Quick rounds | [Who Goes First](https://grames.jogr.tech/whogoesfirst), [Reflex Arena](https://grames.jogr.tech/reflex) and [Neon 2048](https://grames.jogr.tech/2048) |
+| Quick rounds | [Comet Courier](https://grames.jogr.tech/comet-courier), [Who Goes First](https://grames.jogr.tech/whogoesfirst), [Reflex Arena](https://grames.jogr.tech/reflex) and [Neon 2048](https://grames.jogr.tech/2048) |
 | FPS practice | [Aim Trainer](https://grames.jogr.tech/aim) has six drills. Use the separate [sensitivity calculator](https://grames.jogr.tech/sensitivity) to compare settings. |
-| Browser classics | [Play 19 games](https://grames.jogr.tech/classics) or [find 275 Coolmath favorites](https://grames.jogr.tech/classics?shelf=coolmath). |
+| Browser classics | [Play 19 games](https://grames.jogr.tech/classics) or [browse 2,445 official Coolmath links](https://grames.jogr.tech/classics?shelf=coolmath). |
 | Handheld | [GBA Homebrew](https://grames.jogr.tech/homebrew) has 10 cartridges. [The personal launcher](https://grames.jogr.tech/frlg) accepts a local GBA file or ZIP. |
 
 The [Trophy Cabinet](https://grames.jogr.tech/stats) and supported game saves live in this browser. Clearing site data removes local progress. Files selected in the personal launcher stay on your device. Never include a private cartridge or save in a bug report.
@@ -32,7 +32,7 @@ Open the [handheld](https://grames.jogr.tech/frlg) and choose a local GBA file o
 
 [Play 2048](https://grames.jogr.tech/classics?game=2048-classic) or [try the Fibonacci variant](https://grames.jogr.tech/classics?game=2584). The collection includes other games from the same era, even if they never appeared on Coolmath. Games load on demand. Each game that uses browser storage gets a separate set of keys, so an old reset button only clears its own progress.
 
-[Coolmath favorites](https://grames.jogr.tech/classics?shelf=coolmath) is a separate directory. Its links open the official pages in a new tab. Some favorites were first released before 2010. No third-party catalog artwork, games or site code came from Coolmath.
+[The Coolmath directory](https://grames.jogr.tech/classics?shelf=coolmath) opens official pages in a new tab. Search or filter by genre and first letter. The December 21, 2026 snapshot includes 2,416 of 2,424 unique entries in [Coolmath's public A-Z listing](https://www.coolmathgames.com/all-games/view-all) and 29 additional game pages checked against [Coolmath's sitemap](https://www.coolmathgames.com/sitemap.xml). Eight A-Z destinations returned a 404 or led to a category page and were omitted. The directory labels 420 entries that Coolmath marks unavailable. Individual games can have their own device or access requirements. The directory uses titles, tags and links.
 
 ### Preparing the games
 
@@ -63,7 +63,7 @@ npm test
 npm run build
 ```
 
-The build writes the static arcade and its 14 pages to `build/client`. To test direct links with Python installed, run the following from the project root.
+The build writes the static arcade and its 15 pages to `build/client`. To test direct links with Python installed, run the following from the project root.
 
 ```bash
 python3 -m http.server 4173 --bind 127.0.0.1 --directory build/client

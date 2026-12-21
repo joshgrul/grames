@@ -14,7 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { COOLMATH_DIRECTORY_PATH } from "~/data/coolmath";
+import { COOLMATH_DIRECTORY_PATH } from "~/data/coolmath-featured";
 import { GAMES } from "~/data/games";
 import { sound } from "~/lib/sound";
 import {
@@ -67,6 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [location.pathname, location.search]);
 
   const unlockedCount = stats.unlockedAchievements.length;
+  const inCoolmathDirectory =
+    location.pathname === "/classics" &&
+    new URLSearchParams(location.search).get("shelf") === "coolmath";
 
   return (
     <div className="relative flex min-h-screen flex-col arcade-grid-bg">
@@ -95,8 +98,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Arcade" className="flex shrink-0 items-center gap-1 sm:gap-2">
             <Link
               to={COOLMATH_DIRECTORY_PATH}
-              aria-label="Coolmath favorites"
-              aria-current={location.pathname + location.search === COOLMATH_DIRECTORY_PATH ? "page" : undefined}
+              aria-label="Coolmath directory"
+              aria-current={inCoolmathDirectory ? "page" : undefined}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-300 px-2.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-200 sm:px-3 sm:text-sm"
             >
               <Monitor className="h-4 w-4" aria-hidden="true" />

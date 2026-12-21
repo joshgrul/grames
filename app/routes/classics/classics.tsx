@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   ArrowLeft,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Dices,
   ExternalLink,
   Gamepad2,
@@ -20,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   CLASSIC_GAMES,
+  CLASSIC_GENRE_KEYS,
   CLASSIC_GENRES,
   filterClassicGames,
   getClassicGameById,
@@ -29,7 +32,18 @@ import {
   type ClassicGameEntry,
   type ClassicGenre,
 } from "~/data/classic-games";
-import { COOLMATH_DIRECTORY_PATH, COOLMATH_GAMES } from "~/data/coolmath";
+import {
+  COOLMATH_AZ_INCLUDED_COUNT,
+  COOLMATH_GAMES,
+  COOLMATH_GENRES,
+  COOLMATH_SITEMAP_COUNT,
+} from "~/data/coolmath";
+import {
+  COOLMATH_AZ_LISTING_COUNT,
+  COOLMATH_DIRECTORY_PATH,
+  COOLMATH_FEATURED,
+  COOLMATH_LISTING_URL,
+} from "~/data/coolmath-featured";
 import { buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import { recordGamePlay } from "~/lib/storage";
@@ -39,7 +53,7 @@ export function meta() {
   return buildPageMeta({
     title: "2010s Web Classics | GRames",
     description:
-      "Play 2048, Hextris and more open-source browser games. Search the Coolmath directory for Run 3, Bloxorz, Papa’s Freezeria and more school favorites.",
+      "Play 2048, Hextris and more open-source browser games. Browse the full public A-Z listing of official Coolmath Games links.",
     path: "/classics",
   });
 }
@@ -68,7 +82,7 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
   const counted = useRef(false);
   const [reload, setReload] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
-    "loading"
+    "loading",
   );
   const [muted, setMuted] = useState(!sound.isEnabled());
   const [expanded, setExpanded] = useState(false);
@@ -78,7 +92,7 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
   function syncAudio() {
     frame.current?.contentWindow?.postMessage(
       { type: "grames-classic-mute", muted },
-      location.origin
+      location.origin,
     );
   }
 
@@ -102,12 +116,12 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
         iframe.style.width = Math.floor(width / scale) + "px";
         iframe.style.height = Math.floor(height / scale) + "px";
         iframe.style.transform = "scale(" + scale + ")";
-      }
+      },
     );
     observer.observe(stage);
     const timer = window.setTimeout(
       () => setStatus((s) => (s === "loading" ? "error" : s)),
-      25000
+      25000,
     );
     return () => {
       observer.disconnect();
@@ -255,13 +269,44 @@ function Player({ game, back }: { game: ClassicGameEntry; back: string }) {
   );
 }
 
-function CoolmathLinks({ games }: { games: typeof COOLMATH_GAMES }) {
+const gamesPerPage = 48;
+const titleInitials = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "Other"];
+const titleOrder = new Intl.Collator("en", {
+  numeric: true,
+  sensitivity: "base",
+});
+const indexedCoolmath = COOLMATH_GAMES.map((game) => ({
+  ...game,
+  key: searchKey(game.title),
+})).sort((a, b) => titleOrder.compare(a.title, b.title));
+
+function titleInitial(key: string) {
+  const first = key.charAt(0).toUpperCase();
+  if (/^[0-9]$/.test(first)) return "0-9";
+  if (/^[A-Z]$/.test(first)) return first;
+  return "Other";
+}
+
+function CoolmathLinks({
+  games,
+}: {
+  games: readonly {
+    url: string;
+    title: string;
+    availability?: "listed" | "unavailable";
+  }[];
+}) {
   return (
     <ul className="destinations">
-      {games.map(({ url, title }) => (
+      {games.map(({ url, title, availability }) => (
         <li key={url}>
           <a href={url} target="_blank" rel="noopener noreferrer">
-            <span>{title}</span>
+            <span>
+              {title}
+              {availability === "unavailable" && (
+                <small>Marked unavailable on Coolmath</small>
+              )}
+            </span>
             <ArrowUpRight aria-hidden="true" />
             <span className="sr-only">
               {" "}
@@ -275,17 +320,36 @@ function CoolmathLinks({ games }: { games: typeof COOLMATH_GAMES }) {
 }
 
 export default function Classics() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
-  const [query, setQuery] = useState("");
-  const [genre, setGenre] = useState<ClassicGenre>("All");
+  const [localQuery, setLocalQuery] = useState("");
+  const [directorySearch, setDirectorySearch] = useState("");
   const [touch, setTouch] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
+  const externalHeading = useRef<HTMLHeadingElement>(null);
+  const focusResults = useRef(false);
   const selected = mounted && getClassicGameById(params.get("game") ?? "");
   const directory = mounted && params.get("shelf") === "coolmath";
+  const savedQuery = params.get("q") ?? "";
+  const query = directory ? directorySearch : localQuery;
+  const genre =
+    (mounted &&
+      CLASSIC_GENRES.find(
+        (item) => CLASSIC_GENRE_KEYS[item] === params.get("genre"),
+      )) ||
+    "All";
+  const tag = directory
+    ? COOLMATH_GENRES.find((item) => item === params.get("tag"))
+    : undefined;
+  const initial = directory
+    ? titleInitials.find((item) => item === params.get("letter"))
+    : undefined;
+  const pageKey = directory ? params.get("page") : null;
   const browse = "/classics";
-  const allLinks = COOLMATH_DIRECTORY_PATH;
+  const allLinks = query.trim()
+    ? COOLMATH_DIRECTORY_PATH + "&" + new URLSearchParams({ q: query.trim() })
+    : COOLMATH_DIRECTORY_PATH;
 
   useEffect(() => {
     setMounted(true);
@@ -293,6 +357,15 @@ export default function Classics() {
   useEffect(() => {
     if (!selected) setRecent(getPlayedClassicIds());
   }, [selected]);
+  useEffect(() => {
+    setDirectorySearch(savedQuery);
+  }, [savedQuery]);
+  useEffect(() => {
+    if (focusResults.current) {
+      focusResults.current = false;
+      externalHeading.current?.focus();
+    }
+  }, [pageKey, savedQuery]);
 
   if (selected)
     return (
@@ -305,48 +378,168 @@ export default function Classics() {
 
   const key = searchKey(query);
   const titles = filterClassicGames(genre, query).filter(
-    (game) => !touch || game.touchFriendly
+    (game) => !touch || game.touchFriendly,
   );
-  const matches = COOLMATH_GAMES.filter(({ title }) =>
-    searchKey(title).includes(key)
+  const matches = indexedCoolmath.filter(
+    (game) =>
+      game.key.includes(key) &&
+      (!tag || game.genres.includes(tag)) &&
+      (!initial || titleInitial(game.key) === initial),
   );
-  const external =
-    directory || key
-      ? matches.sort((a, b) =>
-          a.title.localeCompare(b.title, "en", { numeric: true })
-        )
-      : matches.slice(0, 6);
+  const pages = Math.max(1, Math.ceil(matches.length / gamesPerPage));
+  const requestedPage = query === savedQuery ? Number(pageKey) : 1;
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? Math.min(requestedPage, pages)
+      : 1;
+  const offset = (page - 1) * gamesPerPage;
+  const external = directory
+    ? matches.slice(offset, offset + gamesPerPage)
+    : key
+      ? matches.slice(0, COOLMATH_FEATURED.length)
+      : COOLMATH_FEATURED;
   const previous = getClassicGameById(recent[0] ?? "");
-  const playLink = (id: string) =>
-    browse + "?game=" + id + (directory ? "&shelf=coolmath" : "");
+  function playLink(id: string) {
+    const search = new URLSearchParams({ game: id });
+    if (directory) {
+      search.set("shelf", "coolmath");
+      if (query) search.set("q", query);
+    }
+    return browse + "?" + search;
+  }
+  function updateParam(name: string, value: string, replace = false) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (directory && name !== "q") {
+          if (query) next.set("q", query);
+          else next.delete("q");
+        }
+        if (value) next.set(name, value);
+        else next.delete(name);
+        if (name !== "page") next.delete("page");
+        return next;
+      },
+      { replace, preventScrollReset: true },
+    );
+  }
+  function changeQuery(value: string) {
+    if (directory) setDirectorySearch(value);
+    else setLocalQuery(value);
+  }
   function clearFilters() {
-    setGenre("All");
-    setQuery("");
+    setLocalQuery("");
+    setDirectorySearch("");
     setTouch(false);
+    setParams(directory ? { shelf: "coolmath" } : {}, {
+      preventScrollReset: true,
+    });
+  }
+  function changePage(next: number) {
+    focusResults.current = true;
+    updateParam("page", next > 1 ? String(next) : "");
   }
 
   const coolmath = (
     <section className="coolmath" aria-labelledby="external-heading">
       <div className="shelf-title">
-        <h2 id="external-heading">
-          <ExternalLink /> Coolmath favorites
+        <h2 id="external-heading" ref={externalHeading} tabIndex={-1}>
+          <ExternalLink />{" "}
+          {directory ? "Coolmath Games directory" : "On Coolmath Games"}
         </h2>
-        {!directory && !key && (
+        {!directory && (
           <Link to={allLinks}>
-            All {COOLMATH_GAMES.length} games <span aria-hidden="true">→</span>
+            {key ? "See all matches" : "Browse the directory"}{" "}
+            <span aria-hidden="true">→</span>
           </Link>
         )}
       </div>
       <p>
-        These links open the official game pages in a new tab. Some favorites
-        predate the 2010s.
+        These links open official game pages on Coolmath Games in a new tab.
       </p>
+      {directory && (
+        <>
+          <div className="filters directory-filters">
+            <label htmlFor="coolmath-tag">Genre</label>
+            <select
+              id="coolmath-tag"
+              value={tag ?? ""}
+              onChange={(event) => updateParam("tag", event.target.value)}
+            >
+              <option value="">All genres</option>
+              {COOLMATH_GENRES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+            <label htmlFor="coolmath-letter">Starts with</label>
+            <select
+              id="coolmath-letter"
+              value={initial ?? ""}
+              onChange={(event) => updateParam("letter", event.target.value)}
+            >
+              <option value="">Any letter</option>
+              {titleInitials.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+            {(key || tag || initial) && (
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
+          </div>
+          {matches.length > 0 && (
+            <p className="directory-range" role="status">
+              Showing {offset + 1} to {offset + external.length} of{" "}
+              {matches.length.toLocaleString("en-US")}
+            </p>
+          )}
+        </>
+      )}
       {external.length > 0 ? (
         <CoolmathLinks games={external} />
       ) : (
-        <p>
-          No Coolmath titles match.{" "}
-          <button onClick={clearFilters}>Clear search</button>
+        <p role="status">No Coolmath titles match.</p>
+      )}
+      {directory && pages > 1 && (
+        <nav
+          className="directory-pagination"
+          aria-label="Coolmath directory pages"
+        >
+          <button
+            type="button"
+            disabled={page === 1}
+            onClick={() => changePage(page - 1)}
+          >
+            <ChevronLeft aria-hidden="true" /> Previous
+          </button>
+          <span>
+            Page {page} of {pages}
+          </span>
+          <button
+            type="button"
+            disabled={page === pages}
+            onClick={() => changePage(page + 1)}
+          >
+            Next <ChevronRight aria-hidden="true" />
+          </button>
+        </nav>
+      )}
+      {directory && (
+        <p className="directory-source">
+          <a
+            href={COOLMATH_LISTING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official A-Z listing <ArrowUpRight aria-hidden="true" />
+          </a>
+          <span>
+            {COOLMATH_AZ_INCLUDED_COUNT.toLocaleString("en-US")} of{" "}
+            {COOLMATH_AZ_LISTING_COUNT.toLocaleString("en-US")} A-Z entries
+            {" · "}
+            {COOLMATH_SITEMAP_COUNT} additional official game pages
+          </span>
         </p>
       )}
     </section>
@@ -359,29 +552,56 @@ export default function Classics() {
           <Gamepad2 /> GRames / Computer lab
         </div>
         <h1 className="font-display">
-          2010s <span>Web Classics</span>
+          {directory ? (
+            <>
+              Coolmath <span>Game Links</span>
+            </>
+          ) : (
+            <>
+              2010s <span>Web Classics</span>
+            </>
+          )}
         </h1>
         <p>
-          Revisit a school favorite or pick a new game for the last five minutes
-          of class.
+          {directory
+            ? "Find a title by name, genre or first letter."
+            : "Revisit a school favorite or pick a new game for the last five minutes of class."}
         </p>
-        <div className="find">
+        <form
+          className="find"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (directory) updateParam("q", query.trim(), true);
+          }}
+        >
           <label>
             <Search aria-hidden="true" />
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
               placeholder="Search 2048, Run 3, Papa’s…"
-              aria-label="Search games on GRames and Coolmath"
+              aria-label={
+                directory
+                  ? "Search the Coolmath directory"
+                  : "Search games on GRames and Coolmath"
+              }
             />
           </label>
           {query && (
-            <button aria-label="Clear search" onClick={() => setQuery("")}>
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                changeQuery("");
+                if (directory) updateParam("q", "", true);
+              }}
+            >
               <X />
             </button>
           )}
-        </div>
+        </form>
         <div className="pixel-monitor" aria-hidden="true">
           <div>
             <span>PLAY</span>
@@ -393,27 +613,33 @@ export default function Classics() {
       <nav className="shelves" aria-label="Game collections">
         <Link
           to={browse}
-          onClick={clearFilters}
+          onClick={() => {
+            setLocalQuery("");
+            setTouch(false);
+          }}
           aria-current={!directory ? "page" : undefined}
         >
           Play here <b>{CLASSIC_GAMES.length}</b>
         </Link>
         <Link
-          to={allLinks}
-          onClick={clearFilters}
+          to={COOLMATH_DIRECTORY_PATH}
+          onClick={() => {
+            setLocalQuery("");
+            setTouch(false);
+          }}
           aria-current={directory ? "page" : undefined}
         >
-          Coolmath <b>{COOLMATH_GAMES.length}</b>
+          Coolmath links <b>{COOLMATH_GAMES.length.toLocaleString("en-US")}</b>
           <ArrowUpRight />
         </Link>
       </nav>
-      {key && (
+      {key && !directory && (
         <p className="result" role="status">
           {titles.length} on GRames · {matches.length} on Coolmath
         </p>
       )}
 
-      {(!key || directory || !titles.length) && coolmath}
+      {directory && coolmath}
       {(!directory || !!key) && (
         <section className="built-in" aria-labelledby="local-heading">
           <div className="shelf-title">
@@ -424,7 +650,9 @@ export default function Classics() {
               disabled={!titles.length}
               onClick={() =>
                 navigate(
-                  playLink(titles[Math.floor(Math.random() * titles.length)].id)
+                  playLink(
+                    titles[Math.floor(Math.random() * titles.length)].id,
+                  ),
                 )
               }
             >
@@ -435,7 +663,12 @@ export default function Classics() {
             <select
               aria-label="Genre"
               value={genre}
-              onChange={(e) => setGenre(e.target.value as ClassicGenre)}
+              onChange={(event) =>
+                updateParam(
+                  "genre",
+                  CLASSIC_GENRE_KEYS[event.target.value as ClassicGenre],
+                )
+              }
             >
               {CLASSIC_GENRES.map((g) => (
                 <option key={g} value={g}>
@@ -504,7 +737,7 @@ export default function Classics() {
           )}
         </section>
       )}
-      {key && !directory && titles.length > 0 && coolmath}
+      {!directory && coolmath}
       <div className="credits">
         <a href="/classics/LICENSES.md" target="_blank" rel="noreferrer">
           Game credits and licenses

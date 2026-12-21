@@ -7,6 +7,7 @@ export type GameId =
   | "sensitivity"
   | "homebrew"
   | "classics"
+  | "comet-courier"
   | "frlg"
   | "memory"
   | "flaggame"

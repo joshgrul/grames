@@ -213,8 +213,8 @@ describe("Who Goes First picker engine", () => {
 
 describe("Dataset integrity", () => {
   it("has valid unique entries across games, flags, and country silhouettes", () => {
-    expect(GAMES).toHaveLength(12);
-    expect(new Set(GAMES.map((g) => g.id)).size).toBe(12);
+    expect(GAMES).toHaveLength(13);
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(GAMES.length);
 
     expect(FLAGS.length).toBeGreaterThanOrEqual(100);
     expect(new Set(FLAGS.map((f) => f.code)).size).toBe(FLAGS.length);

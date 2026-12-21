@@ -44,7 +44,7 @@ export function buildPageMeta({
     { property: "og:image:height", content: "630" },
     {
       property: "og:image:alt",
-      content: "GRames 2027 — Modern Web Arcade & Pokemon FRLG+ 1.5.1 GBA Console",
+      content: "GRames 2027 browser arcade and GBA console",
     },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
@@ -74,7 +74,7 @@ export function buildHomeJsonLd(): Record<string, unknown> {
         alternateName: ["GRames", "Grames Arcade"],
         url: `${SITE_URL}/`,
         description:
-          "Free modern browser arcade featuring open-source 2010s classics and a directory of Coolmath favorites, GRames 3D FPS Aim Trainer, an Inches/360° FPS Sensitivity Calculator across 16 games, a 10-ROM instant-play GBA Homebrew Arcade with speed mods and auto-save states, a separate Pokemon FRLG+ 1.5.1 handheld launcher, and 7 instant-play mini-games.",
+          "Play Comet Courier and other GRames games, 19 open-source web classics, a 3D aim trainer and 10 GBA homebrew cartridges. Explore a separate A-Z directory of official Coolmath Games links.",
         inLanguage: "en-US",
         author: {
           "@type": "Person",

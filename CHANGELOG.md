@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2026-12-21 · Browser arcade and Coolmath directory
+
+- Redesigned the homepage with a featured game, compact game tiles, genre shortcuts and separate links for play on GRames and external games.
+- Added Comet Courier, an original turn-based cargo puzzle with keyboard and touch controls and local best moves.
+- Expanded the Coolmath directory from 275 to 2,445 official destinations. Added alphabetical browsing, genre filters, pagination and labels for entries marked unavailable by Coolmath.
+
 ## Coolmath homepage feature
 
 - Make Coolmath favorites the first section on the homepage and the first link in the arcade navigation.
