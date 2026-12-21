@@ -14,6 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { COOLMATH_DIRECTORY_PATH } from "~/data/coolmath";
 import { GAMES } from "~/data/games";
 import { sound } from "~/lib/sound";
 import {
@@ -92,18 +93,27 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <nav aria-label="Arcade" className="flex shrink-0 items-center gap-1 sm:gap-2">
-            {/* Prominent Aim Trainer Shortcut */}
+            <Link
+              to={COOLMATH_DIRECTORY_PATH}
+              aria-label="Coolmath favorites"
+              aria-current={location.pathname + location.search === COOLMATH_DIRECTORY_PATH ? "page" : undefined}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-300 px-2.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-200 sm:px-3 sm:text-sm"
+            >
+              <Monitor className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden min-[400px]:inline">Coolmath</span>
+            </Link>
+
             <Link
               to="/aim"
               aria-label="GRames Aim Trainer"
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition sm:px-3 sm:text-sm ${
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition sm:px-3 sm:text-sm ${
                 location.pathname === "/aim"
-                  ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-500/35"
-                  : "bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 shadow-md shadow-cyan-500/20 hover:brightness-110"
+                  ? "border-cyan-400/50 bg-cyan-500/20 text-cyan-100"
+                  : "border-white/10 bg-white/5 text-slate-200 hover:border-cyan-400/40 hover:bg-white/10"
               }`}
             >
-              <Crosshair className="h-4 w-4" />
-              <span className="hidden xs:inline sm:inline">Aim Trainer</span>
+              <Crosshair className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+              <span className="hidden min-[540px]:inline">Aim Trainer</span>
             </Link>
 
             {/* Separate Sensitivity Calculator Shortcut */}
@@ -132,20 +142,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <Cpu className="h-4 w-4 text-emerald-400" />
               <span>GBA Arcade</span>
-            </Link>
-
-            {/* 2010s Web Classics */}
-            <Link
-              to="/classics"
-              aria-label="2010s Web Classics"
-              className={`hidden items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition lg:inline-flex lg:text-sm ${
-                location.pathname === "/classics"
-                  ? "border-amber-400/50 bg-amber-500/20 text-amber-100"
-                  : "border-white/10 bg-white/5 text-slate-200 hover:border-amber-400/40 hover:bg-white/10"
-              }`}
-            >
-              <Monitor className="h-4 w-4 text-amber-400" />
-              <span className="hidden min-[1110px]:inline">2010s Classics</span><span className="min-[1110px]:hidden">Classics</span>
             </Link>
 
             {/* Quick Game Switcher */}
@@ -247,8 +243,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               rel="noopener noreferrer"
               className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-violet-400/25 bg-violet-400/10 px-2 text-xs font-semibold text-violet-100 transition hover:border-violet-300/60 hover:bg-violet-400/20 sm:px-2.5"
             >
-              <CodeXml aria-hidden="true" className="hidden h-4 w-4 text-violet-300 min-[480px]:block" />
-              Open source
+              <CodeXml aria-hidden="true" className="h-4 w-4 text-violet-300" />
+              <span className="sr-only min-[440px]:not-sr-only">Open source</span>
               <span className="sr-only"> on GitHub (opens in a new tab)</span>
             </a>
           </nav>

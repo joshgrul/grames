@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## Coolmath homepage feature
+
+- Make Coolmath favorites the first section on the homepage and the first link in the arcade navigation.
+- Feature Bloxorz on the homepage with a direct link to the official Coolmath Games page.
+
 ## 2026-12-20 · Open-source links and local FRLG+ patching
 
 - Open the public source from the arcade header. Find the MIT license and contribution guide in the footer.

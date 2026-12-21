@@ -29,7 +29,7 @@ import {
   type ClassicGameEntry,
   type ClassicGenre,
 } from "~/data/classic-games";
-import { COOLMATH_GAMES } from "~/data/coolmath";
+import { COOLMATH_DIRECTORY_PATH, COOLMATH_GAMES } from "~/data/coolmath";
 import { buildPageMeta } from "~/lib/seo";
 import { sound } from "~/lib/sound";
 import { recordGamePlay } from "~/lib/storage";
@@ -285,7 +285,7 @@ export default function Classics() {
   const selected = mounted && getClassicGameById(params.get("game") ?? "");
   const directory = mounted && params.get("shelf") === "coolmath";
   const browse = "/classics";
-  const allLinks = browse + "?shelf=coolmath";
+  const allLinks = COOLMATH_DIRECTORY_PATH;
 
   useEffect(() => {
     setMounted(true);

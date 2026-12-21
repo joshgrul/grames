@@ -2,10 +2,16 @@
 // Source: https://www.coolmathgames.com/all-games/view-all
 // Includes earlier favorites still played in the 2010s. The site's dates can be
 // re-release dates or placeholders, so we don't display them as release years.
+export const COOLMATH_DIRECTORY_PATH = "/classics?shelf=coolmath";
+
+export const BLOXORZ = {
+  title: "Bloxorz",
+  url: "https://www.coolmathgames.com/0-bloxorz",
+};
+
 const links: [slug: string, title: string][] = [
   ["run-3", "Run 3"],
   ["papas-freezeria", "Papa's Freezeria"],
-  ["bloxorz", "Bloxorz"],
   [
     "fireboy-and-water-girl-in-the-forest-temple",
     "Fireboy and Watergirl in the Forest Temple",
@@ -292,7 +298,10 @@ const links: [slug: string, title: string][] = [
   ["just-one-color", "Just One Color"],
 ];
 
-export const COOLMATH_GAMES = links.map(([slug, title]) => ({
-  title,
-  url: "https://www.coolmathgames.com/0-" + slug,
-}));
+export const COOLMATH_GAMES = [
+  BLOXORZ,
+  ...links.map(([slug, title]) => ({
+    title,
+    url: "https://www.coolmathgames.com/0-" + slug,
+  })),
+];
