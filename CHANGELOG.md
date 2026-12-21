@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2026-12-21 · Play with friends
+
+- Added Beacon Lines and Circuit Chase, two original games for two players online or on one device.
+- Share a private match link and confirm your friend's reply in the original tab. Online matches use a direct browser connection and both players keep their tabs open.
+- Add friends by exchanging friend cards. Nicknames and friends are saved in the current browser.
+
 ## 2026-12-21 · Hosted Flash Arcade
 
 - Added original Flash games from Flipline Studios, GamesButler and Not Doppler under their website hosting grants. Play Papa's restaurant games, Jacksmith, Duck Life 4, Factory Balls 3 and more directly on GRames.

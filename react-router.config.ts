@@ -8,6 +8,7 @@ export default {
     "/sensitivity",
     "/homebrew",
     "/classics",
+    "/multiplayer",
     "/comet-courier",
     "/frlg",
     "/stats",

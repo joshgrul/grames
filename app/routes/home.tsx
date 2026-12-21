@@ -20,6 +20,7 @@ import {
   Ruler,
   Sparkles,
   Trophy,
+  Users,
   Zap,
 } from "lucide-react";
 import { CLASSIC_GAMES, FLASH_SHELF_PATH, getPlayedClassicIds } from "~/data/classic-games";
@@ -210,6 +211,9 @@ export default function Home() {
             >
               Play on GRames <ArrowDown aria-hidden="true" />
             </a>
+            <Link to="/multiplayer" className="arcade-button arcade-button-secondary">
+              Play with friends <Users aria-hidden="true" />
+            </Link>
             <Link to={FLASH_SHELF_PATH} className="arcade-button arcade-button-secondary">
               Flash Arcade <ArrowRight aria-hidden="true" />
             </Link>

@@ -6,6 +6,7 @@ export default [
   route("sensitivity", "routes/sensitivity/sensitivity.tsx"),
   route("homebrew", "routes/homebrew/homebrew.tsx"),
   route("classics", "routes/classics/classics.tsx"),
+  route("multiplayer", "routes/multiplayer/multiplayer.tsx"),
   route("comet-courier", "routes/comet-courier/comet-courier.tsx"),
   route("frlg", "routes/frlg/frlg.tsx"),
   route("stats", "routes/stats.tsx"),
